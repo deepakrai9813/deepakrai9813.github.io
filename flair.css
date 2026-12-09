@@ -1,0 +1,290 @@
+/* Flair: kinetic type, ticker, outro, cursor light, magnetic links. Loaded after journey.css. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- hero headline: letters arrive, the italic line glints ---------- */
+.ch-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ch {
+  display: inline-block;
+  transition:
+    translate 0.35s var(--ease),
+    color 0.3s;
+}
+.fx .ch {
+  opacity: 0;
+}
+.fx.fx-ready .ch {
+  animation: ch-in 1s var(--ease) calc(0.08s + var(--i) * 0.032s) both;
+}
+.fx.fx-ready .hero h1 em .ch {
+  animation:
+    ch-in 1s var(--ease) calc(0.08s + var(--i) * 0.032s) both,
+    ch-glint 7s ease-in-out calc(1.8s + var(--i) * 0.05s) infinite;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx .hero h1 .ch:hover {
+    translate: 0 -0.09em;
+    color: var(--accent);
+  }
+  .fx .hero h1 em .ch:hover {
+    color: #fff;
+  }
+}
+@keyframes ch-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotateX(-75deg) scale(0.92);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes ch-glint {
+  0%,
+  6%,
+  100% {
+    text-shadow: none;
+    color: var(--accent);
+  }
+  3% {
+    color: #fbf6ff;
+    text-shadow:
+      0 0 14px #c3a4ff,
+      0 0 34px #9b6bff99;
+  }
+}
+.hero h1 .ch-wrap {
+  perspective: 600px;
+}
+
+/* ---------- words rising into view ---------- */
+.jw .w {
+  display: inline-block;
+  vertical-align: top;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding: 0 0.04em 0.1em;
+  margin: 0 -0.04em -0.1em;
+}
+.jw .wi {
+  display: inline-block;
+}
+.fx .jw .wi {
+  translate: 0 108%;
+  rotate: 4deg;
+  transition:
+    translate 0.95s var(--ease) calc(var(--i) * 0.06s),
+    rotate 0.95s var(--ease) calc(var(--i) * 0.06s);
+}
+.fx .jw.in .wi {
+  translate: none;
+  rotate: none;
+}
+.fx .jw-own.reveal > span {
+  animation: none;
+}
+/* the hero intro fades and un-blurs instead of rising */
+.fx .jw-soft .w {
+  overflow: visible;
+}
+.fx .jw-soft .wi {
+  translate: 0 0.4em;
+  rotate: none;
+  opacity: 0;
+  filter: blur(6px);
+  transition: none;
+}
+.fx.fx-ready .jw-soft .wi {
+  animation: word-soft 0.8s var(--ease) calc(0.75s + var(--i) * 0.022s) both;
+}
+@keyframes word-soft {
+  to {
+    translate: none;
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.fx.fx-ready .hero-actions {
+  animation: word-soft-block 0.9s var(--ease) 1.3s both;
+}
+@keyframes word-soft-block {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* ---------- technology ticker ---------- */
+.ticker {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(26px, 4vw, 54px) 0;
+  border-top: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 60% 120% at 50% 50%, #241a3355, transparent 70%),
+    var(--bg);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.ticker-row {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.ticker-row p {
+  display: flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  font-size: clamp(2.2rem, 5.6vw, 5.4rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+  color: #ece9f4;
+}
+.ticker-row i {
+  font-style: normal;
+  color: var(--accent);
+  font-size: 0.55em;
+  margin: 0 0.6em;
+}
+.ticker-row.outline p {
+  font: italic 400 clamp(2.2rem, 5.6vw, 5.4rem) / 1.12 var(--editorial);
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1px #8a77a3;
+}
+.ticker-row.outline i {
+  -webkit-text-stroke: 0;
+  color: #6f5d86;
+  font-style: normal;
+}
+.fx-still .ticker-row p:nth-child(n + 2) {
+  display: none;
+}
+
+/* ---------- outro ---------- */
+.outro {
+  border-top: 1px solid var(--line);
+  padding: clamp(60px, 9vw, 140px) 0 clamp(50px, 7vw, 100px);
+}
+.outro h2 {
+  font-size: clamp(2.3rem, 5.2vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.06em;
+  max-width: 20ch;
+  margin: 18px 0 34px;
+  text-wrap: balance;
+}
+.outro h2 em {
+  font: italic 400 1.08em/0.95 var(--editorial);
+  letter-spacing: -0.035em;
+  color: var(--accent);
+}
+.fill-text .wi {
+  transition: opacity 0.18s linear;
+}
+.outro-cta {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outro-cta {
+    position: relative;
+    overflow: hidden;
+  }
+  .outro-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, #ffffff8c 50%, transparent 65%);
+    translate: -120% 0;
+    animation: sheen 4.5s ease-in-out 1s infinite;
+  }
+  @keyframes sheen {
+    0%,
+    60% {
+      translate: -120% 0;
+    }
+    85%,
+    100% {
+      translate: 120% 0;
+    }
+  }
+}
+
+/* ---------- cursor light and magnetic links ---------- */
+.fx-light {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, #a77bff1c, #a77bff08 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.5s;
+  will-change: transform;
+}
+.fx-light.on {
+  opacity: 1;
+}
+.mag {
+  transition:
+    translate 0.35s var(--ease),
+    color 0.2s;
+}
+@media (hover: none), (pointer: coarse) {
+  .fx-light {
+    display: none;
+  }
+}
+@media print {
+  .fx-light,
+  .ticker {
+    display: none;
+  }
+}
+
+/* the generic "h1 span, h2 span" accent rule must not tint split letters and words */
+.hero h1 .ch-wrap,
+.hero h1 .ch-word,
+.hero h1 .ch,
+.jw .w,
+.jw .wi,
+.fill-text .w,
+.fill-text .wi {
+  color: inherit;
+}
+.outro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+}
+.outro .core-slot {
+  margin: 0 clamp(0px, 3vw, 50px) 30px 0;
+  width: clamp(200px, 22vw, 320px);
+}
+@media (max-width: 650px) {
+  .outro {
+    grid-template-columns: 1fr;
+  }
+  .outro .core-slot {
+    margin: 10px auto 40px;
+    width: min(60vw, 240px);
+  }
+}

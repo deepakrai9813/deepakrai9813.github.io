@@ -1,0 +1,497 @@
+/* Core journey: the travelling Compute Core, its progress rail, the docking slots,
+   section reveals and card light. Loaded after style.css; everything here is additive. */
+
+/* ---------- docking slots (in-flow; static fallback without JS or with reduced motion) ---------- */
+.core-slot {
+  position: relative;
+  flex: none;
+  width: clamp(200px, 23vw, 320px);
+  aspect-ratio: 1;
+  --dock: 0;
+}
+.slot-hw {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-3deg);
+  transition: opacity 0.4s;
+}
+.slot-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.slot-plate.cap {
+  translate: 0 -2%;
+}
+.slot-plate.base {
+  translate: 0 2%;
+}
+.core-slot[data-pose="exploded"] .slot-plate.cap {
+  translate: 0 -17%;
+  rotate: -2deg;
+}
+.core-slot[data-pose="exploded"] .slot-plate.base {
+  translate: 0 14%;
+}
+.cj-on .slot-hw {
+  opacity: 0;
+}
+.section-head:has(.core-slot) {
+  align-items: center;
+}
+#stack .core-slot {
+  margin-right: clamp(0px, 6vw, 90px);
+}
+.slot-layers {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 0.7rem var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #bdb4ca;
+  pointer-events: none;
+}
+.slot-layers li {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.slot-layers li i {
+  order: 2;
+  width: clamp(24px, 4vw, 70px);
+  height: 1px;
+  background: linear-gradient(90deg, #7b6592, var(--accent));
+  transform-origin: right;
+}
+.slot-layers li::after {
+  content: "";
+  order: 3;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px #c3a4ff;
+}
+.slot-layers li[data-layer="cap"] {
+  top: 22%;
+}
+.slot-layers li[data-layer="wafer"] {
+  top: 50%;
+}
+.slot-layers li[data-layer="base"] {
+  top: 78%;
+}
+.slot-layers li[data-on] {
+  color: #f1e6ff;
+}
+.cj-on .slot-layers li {
+  opacity: clamp(0, calc(var(--dock) * 2.2 - 1.1), 1);
+}
+.cj-on .slot-layers li i {
+  transform: scaleX(clamp(0, calc(var(--dock) * 1.6 - 0.5), 1));
+}
+.about .core-slot {
+  margin-top: clamp(18px, 3vw, 40px);
+  width: clamp(190px, 21vw, 290px);
+}
+.slot-caption {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  font: 500 0.72rem var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c6c4d0;
+}
+.cj-on .slot-caption {
+  opacity: clamp(0.25, var(--dock), 1);
+}
+.cj-on .slot-caption .ready-dot {
+  box-shadow: 0 0 calc(4px + 14px * var(--dock)) #b386ff;
+}
+
+/* ---------- the travelling chip ---------- */
+.cj-chip,
+.cj-rail,
+.cj-tag {
+  display: none;
+}
+.cj-on .cj-chip,
+.cj-on .cj-tag {
+  display: block;
+}
+.cj-chip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  width: 440px;
+  height: 440px;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  contain: layout style;
+  -webkit-tap-highlight-color: transparent;
+}
+.cj-chip.cj-abs {
+  position: absolute;
+}
+.cj-chip.cj-live {
+  pointer-events: auto;
+}
+.cj-chip[data-mode="hero"] {
+  pointer-events: none;
+}
+.cj-tilt {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+}
+.cj-hw {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(var(--lean, 0deg)) rotateY(var(--yaw, 0deg)) rotate(-3deg);
+  transform-style: preserve-3d;
+}
+.cj-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+.cj-cap {
+  transform: translate(var(--cap-x, 0%), var(--cap-y, -2%)) rotate(var(--cap-a, 0deg));
+}
+.cj-wafer {
+  transform: translateY(var(--wafer-y, 0%));
+  filter: brightness(var(--glow, 1)) saturate(calc(0.8 + 0.2 * var(--glow, 1)));
+}
+.cj-base {
+  transform: translate(var(--base-x, 0%), var(--base-y, 2%));
+}
+.cj-chip[data-focus="cap"] .cj-plate:not(.cj-cap),
+.cj-chip[data-focus="wafer"] .cj-plate:not(.cj-wafer),
+.cj-chip[data-focus="base"] .cj-plate:not(.cj-base) {
+  opacity: 0.32;
+}
+.cj-chip[data-focus="cap"] .cj-cap,
+.cj-chip[data-focus="wafer"] .cj-wafer,
+.cj-chip[data-focus="base"] .cj-base {
+  filter: drop-shadow(0 0 14px #c49bfcaa) brightness(1.15);
+}
+.cj-halo,
+.cj-pulse {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.cj-halo {
+  background: radial-gradient(closest-side, #a66cff70, #6d3bd622 55%, transparent);
+  opacity: var(--halo, 0.3);
+  transform: scale(calc(0.8 + 0.35 * var(--halo, 0.3)));
+}
+.cj-pulse {
+  inset: 2%;
+  border: 3px solid #c9a8ff;
+  box-shadow:
+    0 0 40px #b07cff88,
+    inset 0 0 40px #b07cff55;
+  opacity: 0;
+}
+.cj-ring {
+  position: absolute;
+  inset: -9%;
+  width: 118%;
+  height: 118%;
+  overflow: visible;
+  fill: none;
+  opacity: var(--ring-on, 0);
+  transform: rotate(-90deg);
+}
+.cj-ring circle {
+  stroke: #ffffff26;
+  stroke-width: 4;
+}
+.cj-ring .cj-ring-fill {
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--ring, 1);
+  filter: drop-shadow(0 0 6px #c3a4ff);
+}
+.cj-chip[data-mode="corner"]::before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  background: #0b0b10d9;
+  border: 3px solid #30303a;
+  backdrop-filter: blur(6px);
+  opacity: var(--ring-on, 0);
+}
+
+/* ---------- progress rail in the right gutter ---------- */
+.cj-on.cj-rail-mode .cj-rail {
+  display: block;
+}
+.cj-rail {
+  position: fixed;
+  z-index: 10;
+  top: 16vh;
+  bottom: 16vh;
+  left: var(--rail-x, 96%);
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.cj-track,
+.cj-fill {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+}
+.cj-track {
+  background: repeating-linear-gradient(#5a4d6a 0 5px, transparent 5px 10px);
+  opacity: 0.6;
+}
+.cj-fill {
+  background: linear-gradient(#7c5bb5, var(--accent));
+  box-shadow: 0 0 10px #b386ff;
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+}
+.cj-node {
+  position: absolute;
+  left: 0;
+  top: calc(var(--at, 0) * 100%);
+  translate: -50% -50%;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+}
+.cj-node i {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  border: 1px solid #8b7aa0;
+  background: var(--bg);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s,
+    scale 0.3s;
+}
+.cj-node[data-lit] i {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px #b386ff;
+}
+.cj-node[data-current] i {
+  scale: 1.35;
+}
+.cj-node span {
+  position: absolute;
+  right: calc(100% + 8px);
+  white-space: nowrap;
+  font: 500 0.68rem var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #efe6fb;
+  background: #15121bf0;
+  border: 1px solid #3c3348;
+  border-radius: 5px;
+  padding: 5px 8px;
+  opacity: 0;
+  translate: 6px 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.25s var(--ease);
+}
+.cj-node:hover span {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* section toast / hover hint next to the chip */
+.cj-tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  pointer-events: none;
+  white-space: nowrap;
+  font: 500 0.68rem var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2e9ff;
+  background: #15121bf2;
+  border: 1px solid #4a3d5a;
+  border-radius: 6px;
+  padding: 6px 9px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cj-tag.cj-tag-show,
+.cj-tag.cj-tag-hover {
+  opacity: 1;
+}
+
+/* the hero's own chip steps aside once the travelling chip has taken over */
+.cj-handoff .hero .hardware {
+  visibility: hidden;
+}
+
+/* ---------- section reveals ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .cj-on .jr {
+    opacity: 0;
+    translate: 0 26px;
+    transition:
+      opacity 0.8s var(--ease) var(--d, 0s),
+      translate 0.95s var(--ease) var(--d, 0s);
+  }
+  .cj-on .jr.j-in {
+    opacity: 1;
+    translate: none;
+  }
+  .cj-on .jr-h {
+    clip-path: inset(0 -0.3em 100% -0.3em);
+    translate: 0 0.35em;
+    transition:
+      clip-path 1.05s var(--ease),
+      translate 1.05s var(--ease);
+  }
+  .cj-on .jr-h.j-in {
+    clip-path: inset(-0.2em -0.3em -0.3em -0.3em);
+    translate: none;
+  }
+  .cj-on .stack-bus.jr {
+    translate: none;
+    clip-path: inset(0 100% 0 0);
+    transition:
+      opacity 0.4s,
+      clip-path 1.4s var(--ease);
+  }
+  .cj-on .stack-bus.jr.j-in {
+    clip-path: inset(0 0 0 0);
+  }
+  .cj-on .entry.jr .excerpt {
+    transition: clip-path 1.1s var(--ease) 0.15s;
+    clip-path: inset(0 100% 0 0);
+  }
+  .cj-on .entry.jr.j-in .excerpt {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- card light and tilt (fine pointers) ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cj-on .project {
+    position: relative;
+    transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      transform 0.6s var(--ease),
+      border-color 0.3s,
+      box-shadow 0.4s;
+  }
+  .cj-on .project:hover {
+    border-color: #5d4b73;
+    box-shadow: 0 24px 60px -30px #9d6bff66;
+  }
+  .cj-on .project::after,
+  .cj-on .stack-grid > a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--sx, 50%) var(--sy, 50%),
+      #c3a4ff1f,
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .cj-on .project:hover::after,
+  .cj-on .stack-grid > a:is(:hover, [data-linked])::after {
+    opacity: 1;
+  }
+  .stack-grid > a[data-linked] {
+    background: #19151e;
+  }
+  .stack-grid > a[data-linked] .icon {
+    transform: translateY(-3px);
+  }
+}
+
+/* ---------- compact layouts ---------- */
+@media (max-width: 650px) {
+  .section-head:has(.core-slot) {
+    align-items: center;
+  }
+  .section-head:has(.core-slot) > div:first-child {
+    align-self: flex-start;
+  }
+  #stack .core-slot {
+    align-self: flex-end;
+    margin: 10px 2% 6px 0;
+    width: min(52vw, 230px);
+  }
+  .slot-layers li i {
+    width: 18px;
+  }
+  .slot-layers {
+    font-size: 0.62rem;
+  }
+  .about .core-slot {
+    margin: 22px auto 34px;
+    width: min(60vw, 240px);
+  }
+}
+@media print {
+  .cj-chip,
+  .cj-rail,
+  .cj-tag {
+    display: none !important;
+  }
+  .cj-on .slot-hw {
+    opacity: 1;
+  }
+}
