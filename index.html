@@ -20,6 +20,10 @@
     <link rel="preload" as="style" href="./style.css" />
     <script src="./script.js"></script>
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./journey.css" />
+    <script src="./journey.js" defer></script>
+    <link rel="stylesheet" href="./flair.css" />
+    <script src="./flair.js" defer></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -433,6 +437,14 @@
           </article>
         </div>
       </section>
+      <section class="ticker" aria-label="Technologies I work with">
+        <div class="ticker-row" data-dir="1">
+          <p>React<i>✳</i>TypeScript<i>✳</i>Vite<i>✳</i>Node.js<i>✳</i>Express<i>✳</i>Go<i>✳</i>WebSockets<i>✳</i>Groq API<i>✳</i></p>
+        </div>
+        <div class="ticker-row outline" data-dir="-1" aria-hidden="true">
+          <p>Streaming responses<i>/</i>Circuit breakers<i>/</i>Document context<i>/</i>Failover routing<i>/</i>Checkout flows<i>/</i></p>
+        </div>
+      </section>
       <section class="notebook" id="notes" aria-labelledby="notes-title">
         <div class="notebook-grid wrap">
           <div class="notebook-spine">
@@ -556,6 +568,14 @@
             <p class="eyebrow"><span class="dash"></span> Toolkit</p>
             <h2>Inside the stack<span>.</span></h2>
           </div>
+          <div class="core-slot" data-pose="exploded" aria-hidden="true">
+            <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
+            <ol class="slot-layers">
+              <li data-layer="cap"><i></i>01 Interface</li>
+              <li data-layer="wafer"><i></i>02 Intelligence</li>
+              <li data-layer="base"><i></i>03 Systems</li>
+            </ol>
+          </div>
         </div>
         <div class="stack-grid">
           <svg
@@ -566,19 +586,19 @@
           >
             <path d="M0 12h95l6-6h118l6 6h75m0 0h78l7-7h142l7 7h66" />
           </svg>
-          <a href="#bookhaven"
+          <a href="#bookhaven" data-layer="cap"
             ><svg class="icon" aria-hidden="true"><use href="#layers" /></svg>
             <h3>Interface Engineering</h3>
             <p>React, TypeScript, Vite</p>
             <span>Explore BookHaven</span></a
           >
-          <a href="#bian"
+          <a href="#bian" data-layer="wafer"
             ><svg class="icon" aria-hidden="true"><use href="#cpu" /></svg>
             <h3>Applied Intelligence</h3>
             <p>Groq API, document context, streaming responses</p>
             <span>Explore BIAN AI</span></a
           >
-          <a href="#sentinel"
+          <a href="#sentinel" data-layer="base"
             ><svg class="icon" aria-hidden="true"><use href="#branch" /></svg>
             <h3>Backend Systems</h3>
             <p>Node.js, Express, Go, WebSockets</p>
@@ -605,6 +625,23 @@
             ><svg class="icon" aria-hidden="true"><use href="#github" /></svg
             >Find me on GitHub</a
           >
+        </div>
+      </section>
+      <section class="outro wrap" id="hello" aria-labelledby="outro-title">
+        <div class="outro-copy">
+        <p class="eyebrow"><span class="dash"></span> End of transmission</p>
+        <h2 id="outro-title" class="fill-text">
+          Have an idea that needs an interface, an API, and a little
+          intelligence? <em>Let’s build it together.</em>
+        </h2>
+        <a class="primary outro-cta" href="https://github.com/deepakrai9813"
+          ><svg class="icon" aria-hidden="true"><use href="#github" /></svg
+          >Say hi on GitHub</a
+        >
+        </div>
+        <div class="core-slot" data-pose="online" aria-hidden="true">
+          <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
+          <p class="slot-caption"><span class="ready-dot"></span> System online</p>
         </div>
       </section>
     </main>
