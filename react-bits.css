@@ -1,0 +1,335 @@
+/* React Bits (reactbits.dev), ported without React: Click Spark, Shiny Text, Spotlight Card,
+   Target Cursor, Noise, Star Border, Split Flap Text.
+   Licence notice: see the header of react-bits.js (MIT + Commons Clause, (c) 2026 David Haz). */
+
+/* ---------- Click Spark ---------- */
+.rb-spark {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* ---------- Shiny Text ---------- */
+.rb-shiny {
+  background-image: linear-gradient(
+    120deg,
+    currentColor 0%,
+    currentColor 42%,
+    #ffffff 50%,
+    currentColor 58%,
+    currentColor 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-shiny {
+    animation: rb-shine 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .module figcaption.rb-shiny,
+  .rail-title.rb-shiny {
+    animation-delay: 1.4s;
+  }
+}
+@keyframes rb-shine {
+  0%,
+  58% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+.paused .rb-shiny {
+  animation-play-state: paused;
+}
+
+/* ---------- Spotlight Card ---------- */
+.rb-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.rb-light,
+.rb-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--rb-on, 0);
+}
+.rb-light {
+  z-index: 3;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+.rb-edge {
+  z-index: 4;
+  padding: 1px;
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* the light itself is a fixed picture moved with a transform: following the
+   pointer never repaints the card */
+.rb-light i,
+.rb-edge i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transform: translate3d(var(--rb-x, 50%), var(--rb-y, 50%), 0) scale(var(--rb-size, 1));
+  will-change: transform;
+  pointer-events: none;
+}
+.rb-light i {
+  width: 800px;
+  height: 800px;
+  margin: -400px 0 0 -400px;
+  background: radial-gradient(closest-side, #ffda742e, #ffda740d 45%, transparent 70%);
+}
+.rb-edge i {
+  width: 480px;
+  height: 480px;
+  margin: -240px 0 0 -240px;
+  background: radial-gradient(closest-side, #ffecb8, #ffda74aa 35%, transparent 70%);
+}
+.rb-spotlight.rb-lit .rb-light,
+.rb-spotlight.rb-lit .rb-edge {
+  will-change: opacity;
+}
+/* the spotlight replaces the older pointer light on these cards */
+.rb .project::after,
+.rb .stack-grid > a::after {
+  display: none;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .rb-light {
+    display: none;
+  }
+}
+/* the hero identity line is near-white, so it rests a step dimmer for the shine to read */
+.hero .identity.rb-shiny {
+  color: #b9bfc5;
+}
+.rb-shiny i {
+  -webkit-text-fill-color: var(--accent);
+}
+
+/* ---------- Target Cursor ---------- */
+.rb-target {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+}
+.rb-target span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: var(--rb-target, #8a95a1);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+@media (hover: none), (pointer: coarse) {
+  .rb-target {
+    display: none;
+  }
+}
+
+/* ---------- Noise (film grain) ---------- */
+.rb-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rb-noise {
+  transition: opacity 0.35s ease;
+}
+.rb-noise.rb-noise-rest {
+  opacity: 0;
+  transition-duration: 0.12s;
+}
+.rb-noise-grain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + 256px);
+  height: calc(100% + 256px);
+  opacity: 0;
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+@media print {
+  .rb-noise {
+    display: none;
+  }
+}
+
+/* ---------- Star Border ---------- */
+.rb-star {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.rb-star-light {
+  position: absolute;
+  top: -48px;
+  left: -48px;
+  z-index: -1;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
+  pointer-events: none;
+}
+
+/* ---------- Split Flap Text: Sentinel's breaker board ---------- */
+.breaker .rb-flap-source {
+  display: none;
+}
+.rb-flap {
+  display: inline-flex;
+  gap: 2px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0;
+  color: #b1e7d5;
+  transition: color 0.3s;
+}
+[data-state="failed"] .rb-flap {
+  color: #ff8f7d;
+}
+[data-state="probing"] .rb-flap {
+  color: #f2c86b;
+}
+.rb-flap-tile {
+  position: relative;
+  width: 0.92em;
+  height: 1.3em;
+  border-radius: 2px;
+  background: #0b0d10;
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    inset 0 -1px 0 #00000080,
+    0 1px 2px #00000066;
+  perspective: 10em;
+  overflow: hidden;
+}
+.rb-flap-tile::before {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  top: calc(50% - 0.5px);
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #000000b0;
+}
+.rb-flap-half,
+.rb-flap-flap {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  background: #121519;
+  backface-visibility: hidden;
+}
+.rb-flap-top,
+.rb-flap-front {
+  top: 0;
+}
+.rb-flap-bottom,
+.rb-flap-back {
+  bottom: 0;
+  background: #0e1114;
+}
+.rb-flap-half b,
+.rb-flap-flap b {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: inherit;
+}
+.rb-flap-top b,
+.rb-flap-front b {
+  top: 0;
+}
+.rb-flap-bottom b,
+.rb-flap-back b {
+  bottom: 0;
+}
+.rb-flap-flap {
+  z-index: 6;
+}
+.rb-flap-front {
+  transform-origin: center bottom;
+  animation: rb-flap-front 70ms linear both;
+}
+.rb-flap-back {
+  transform-origin: center top;
+  transform: rotateX(90deg);
+  animation: rb-flap-back 70ms linear both;
+}
+@keyframes rb-flap-front {
+  0% {
+    transform: rotateX(0deg);
+    filter: brightness(1.1);
+    animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  }
+  50%,
+  100% {
+    transform: rotateX(-90deg);
+    filter: brightness(0.5);
+  }
+}
+@keyframes rb-flap-back {
+  0%,
+  50% {
+    transform: rotateX(90deg);
+    filter: brightness(0.55);
+    animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  100% {
+    transform: rotateX(0deg);
+    filter: brightness(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-flap-flap {
+    display: none;
+  }
+}
+/* phones: the board sits right above the gateway box, so it drops the label and shrinks */
+@media (max-width: 560px) {
+  .breaker .rb-flap-label {
+    display: none;
+  }
+  .rb-flap {
+    font-size: 9px;
+    gap: 1.5px;
+  }
+  .sentinel-visual .breaker {
+    top: 8px;
+    right: 10px;
+  }
+}

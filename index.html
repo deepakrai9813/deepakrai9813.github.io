@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b0b10" />
+    <meta name="theme-color" content="#07080a" />
     <title>Deepak Rai — Full-stack &amp; AI developer</title>
     <meta
       name="description"
@@ -13,17 +13,33 @@
     <link
       rel="preload"
       as="font"
-      href="./assets/instrument-sans.woff2"
+      href="./assets/geist-var.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="./assets/archivo-var.woff2"
       type="font/woff2"
       crossorigin
     />
     <link rel="preload" as="style" href="./style.css" />
+    <!-- script.js loads GSAP + ScrollTrigger from assets/vendor only where the cinematic
+         scene runs (desktop, motion allowed). Without them it drives the same timeline natively. -->
     <script src="./script.js"></script>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./journey.css" />
     <script src="./journey.js" defer></script>
     <link rel="stylesheet" href="./flair.css" />
     <script src="./flair.js" defer></script>
+    <!-- React Bits components (reactbits.dev), ported to plain JS: Click Spark, Shiny Text, Spotlight Card -->
+    <link rel="stylesheet" href="./react-bits.css" />
+    <script src="./react-bits.js" defer></script>
+    <!-- Night components, drawn for this site: Sky Signal, Bat Swarm, Scan Mode, Grapple Line -->
+    <link rel="stylesheet" href="./night.css" />
+    <script src="./night.js" defer></script>
+    <noscript><style>.scan-toggle { display: none !important; }</style></noscript>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -53,6 +69,13 @@
           d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"
         />
       </symbol>
+      <symbol id="scan" viewBox="0 0 24 24">
+        <path
+          d="M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8m8 0h3.5A1.5 1.5 0 0 1 21 4.5V8m0 8v3.5a1.5 1.5 0 0 1-1.5 1.5H16m-8 0H4.5A1.5 1.5 0 0 1 3 19.5V16"
+        />
+        <path d="M6.5 12q5.5-5.5 11 0-5.5 5.5-11 0z" />
+        <circle cx="12" cy="12" r="1.6" />
+      </symbol>
       <symbol id="book" viewBox="0 0 24 24">
         <path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 5v15" />
       </symbol>
@@ -68,6 +91,15 @@
         <a href="#work">Work</a><a href="#notes">Notes</a
         ><a href="#stack">Stack</a><a href="#about">About</a>
       </nav>
+      <button
+        class="scan-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="Scan mode"
+        title="Scan mode: show where every link goes"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#scan" /></svg>Scan
+      </button>
       <a class="profile" href="https://github.com/deepakrai9813"
         ><svg class="icon" aria-hidden="true"><use href="#github" /></svg
         >GitHub</a
@@ -99,6 +131,31 @@
             aria-label="The Compute Core, an exploded view of three engineering layers"
           >
             <div class="dot-field" aria-hidden="true"></div>
+            <div class="searchlight" aria-hidden="true">
+              <i></i
+              ><b
+                ><svg class="sky-signal" viewBox="-120 -80 240 160">
+                  <defs>
+                    <radialGradient id="sky-glow">
+                      <stop offset="0" stop-color="#f2c230" stop-opacity=".5" />
+                      <stop offset=".55" stop-color="#f2c230" stop-opacity=".22" />
+                      <stop offset="1" stop-color="#f2c230" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <g class="cloud" fill="url(#sky-glow)">
+                    <ellipse rx="112" ry="70" />
+                    <ellipse cx="-48" cy="-14" rx="62" ry="40" />
+                    <ellipse cx="52" cy="10" rx="62" ry="42" />
+                  </g>
+                  <!-- an original bat in flight, cast as a shadow on the cloud -->
+                  <path
+                    d="M0 -10.5 L2.6 -10.6 L5.6 -17.5 L5 -8 L6 -4 Q21.26 -14.63 36.53 -17.26 Q60.78 -10.85 85.04 1.56 Q60.12 0.24 64.12 20.39 Q47.16 7.19 43.23 23.97 Q34.69 6.68 23.92 18.74 Q12.88 9.57 7.75 12.03 Q5 17 3 20 L0 23.5 L-3 20 Q-5 17 -9.18 11.79 Q-14.97 7.62 -28.46 13.39 Q-34.64 -3.01 -48.81 10.3 Q-46.43 -7.84 -66.49 -2.16 Q-55.5 -19.44 -78.06 -27.15 Q-53.09 -30.2 -28.13 -27.25 Q-17.06 -19.63 -6 -4 L-5 -8 L-5.6 -17.5 L-2.6 -10.6 Z"
+                    transform="rotate(-7) scale(1.06)"
+                    fill="#07080a"
+                    fill-opacity=".86"
+                  /></svg
+              ></b>
+            </div>
             <div class="camera">
               <svg
                 class="draft"
@@ -117,6 +174,14 @@
                     d="M-186-46 0-152l186 106M-186 50 0 156l186-106M-198 0 0 111 198 0M-148-121l295 169m-295 0 295-169"
                   />
                 </g>
+              </svg>
+              <!-- the index arc turns on its own layer, so the dial never repaints while scrolling -->
+              <svg
+                class="draft draft-arc"
+                viewBox="-210 -210 420 420"
+                fill="none"
+                aria-hidden="true"
+              >
                 <g class="index-arc">
                   <path
                     d="M0-175a175 175 0 0 1 134 62m-268 225a175 175 0 0 0 134 63"
@@ -128,34 +193,36 @@
                 <div class="hardware" aria-hidden="true">
                   <img
                     class="plate base"
-                    src="./assets/core-base.webp"
+                    src="./assets/core-base-signal.webp"
                     srcset="
-                      ./assets/core-base-540.webp 540w,
-                      ./assets/core-base.webp     900w
+                      ./assets/core-base-signal-540.webp 540w,
+                      ./assets/core-base-signal.webp     900w
                     "
                     sizes="(max-width: 650px) min(78vw, 278px), (max-width: 959px) 44vw, min(40vw, 53vh, 560px)"
                     width="900"
                     height="900"
                     alt=""
                   />
+                  <svg class="core-links gap-low" viewBox="0 0 900 900" aria-hidden="true" focusable="false"><g class="link-guides"><path /><path /></g><g class="link-traces"><path /><path /><path /><path /></g><g class="link-pulses"><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /></g></svg>
                   <img
                     class="plate wafer"
-                    src="./assets/core-wafer.webp"
+                    src="./assets/core-wafer-signal.webp"
                     srcset="
-                      ./assets/core-wafer-540.webp 540w,
-                      ./assets/core-wafer.webp     900w
+                      ./assets/core-wafer-signal-540.webp 540w,
+                      ./assets/core-wafer-signal.webp     900w
                     "
                     sizes="(max-width: 650px) min(78vw, 278px), (max-width: 959px) 44vw, min(40vw, 53vh, 560px)"
                     width="900"
                     height="900"
                     alt=""
                   />
+                  <svg class="core-links gap-high" viewBox="0 0 900 900" aria-hidden="true" focusable="false"><g class="link-guides"><path /><path /></g><g class="link-traces"><path /><path /><path /><path /></g><g class="link-pulses"><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /></g></svg>
                   <img
                     class="plate cap"
-                    src="./assets/core-cap.webp"
+                    src="./assets/core-cap-signal.webp"
                     srcset="
-                      ./assets/core-cap-540.webp 540w,
-                      ./assets/core-cap.webp     900w
+                      ./assets/core-cap-signal-540.webp 540w,
+                      ./assets/core-cap-signal.webp     900w
                     "
                     sizes="(max-width: 650px) min(78vw, 278px), (max-width: 959px) 44vw, min(40vw, 53vh, 560px)"
                     fetchpriority="high"
@@ -313,7 +380,7 @@
                 <small id="card-side">Sample question</small
                 ><strong id="card-text">What gives an AI tutor context?</strong>
               </div>
-              <button id="flip" hidden type="button">Reveal answer</button>
+              <button id="flip" hidden type="button"><span class="btn-label">Reveal answer</span></button>
             </div>
           </div>
           <div class="project-body">
@@ -343,9 +410,11 @@
           <article class="project" id="sentinel">
             <div
               class="sentinel-visual"
+              data-state="healthy"
               role="group"
               aria-label="Illustration of the gateway routing traffic"
             >
+              <span class="breaker" aria-hidden="true"><i></i><span>Circuit closed</span></span>
               <div class="diagram">
                 <div class="gateway">
                   <svg class="icon" aria-hidden="true">
@@ -364,14 +433,17 @@
                   />
                   <path id="backup-path" d="M100 0v10q0 5 5 5h57q5 0 5 5v22" />
                   <use href="#primary-path" class="packet primary-packet" />
+                  <use href="#primary-path" class="packet primary-packet late" />
                   <use href="#backup-path" class="packet backup-packet" />
+                  <use href="#backup-path" class="packet backup-packet late" />
                 </svg>
                 <div class="endpoints">
-                  <span>Primary API</span><span>Backup API</span>
+                  <span class="ep-primary">Primary API<small>Healthy</small></span
+                  ><span class="ep-backup">Backup API<small>Standby</small></span>
                 </div>
               </div>
               <button type="button" id="route" aria-pressed="false" hidden>
-                Simulate failover</button
+                <span class="btn-label">Simulate failover</span></button
               ><span id="route-state" role="status"
                 >Primary healthy · Backup on standby</span
               >
@@ -569,7 +641,7 @@
             <h2>Inside the stack<span>.</span></h2>
           </div>
           <div class="core-slot" data-pose="exploded" aria-hidden="true">
-            <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
+            <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
             <ol class="slot-layers">
               <li data-layer="cap"><i></i>01 Interface</li>
               <li data-layer="wafer"><i></i>02 Intelligence</li>
@@ -640,7 +712,7 @@
         >
         </div>
         <div class="core-slot" data-pose="online" aria-hidden="true">
-          <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
+          <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
           <p class="slot-caption"><span class="ready-dot"></span> System online</p>
         </div>
       </section>
@@ -649,6 +721,14 @@
       <span class="colophon"
         ><img src="./assets/mark.svg" alt="" width="27" height="27" />© Deepak
         Rai</span
+      ><button
+        class="scan-toggle scan-toggle-foot"
+        type="button"
+        aria-pressed="false"
+        aria-label="Scan mode"
+      >
+        <svg class="icon" aria-hidden="true"><use href="#scan" /></svg>Scan
+      </button
       ><a href="#top">Back to top</a>
     </footer>
   </body>

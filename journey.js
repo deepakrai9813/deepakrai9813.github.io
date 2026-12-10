@@ -52,7 +52,7 @@
       return b;
     });
     const plate = (n) =>
-      `<img class="cj-plate cj-${n}" src="./assets/core-${n}-540.webp" width="540" height="540" alt="" decoding="async" />`;
+      `<img class="cj-plate cj-${n}" src="./assets/core-${n}-signal-540.webp" width="540" height="540" alt="" decoding="async" />`;
     const chip = document.createElement("div");
     chip.className = "cj-chip";
     chip.setAttribute("aria-hidden", "true");
@@ -108,7 +108,8 @@
           : s.el.getBoundingClientRect().top +
             scrollY -
             parseFloat(getComputedStyle(s.el).scrollMarginTop || 0);
-      scrollTo({ top, behavior: reduced.matches ? "auto" : "smooth" });
+      if (window.portfolioGlideTo) window.portfolioGlideTo(top);
+      else scrollTo({ top, behavior: reduced.matches ? "auto" : "smooth" });
     }
 
     function heroVar(name, fallback) {
@@ -155,6 +156,15 @@
         hr = heroHw.getBoundingClientRect();
         if (hr.width > 0) wHero = smooth(0.06, 0.32, (hr.top + hr.height / 2) / vh);
         else hr = null;
+      }
+
+      /* Narrow / touch screens: no flight from the hero to the corner, which would cross the
+         layer annotations. The hero chip stays in place and the corner chip fades in once the
+         hero chip has scrolled away. */
+      let cornerIn = 1;
+      if (!railMode) {
+        cornerIn = hr ? 1 - smooth(0, 0.25, (hr.top + hr.height) / vh) : 1;
+        wHero = 0;
       }
 
       /* slots: weight by distance of the slot centre from the viewport centre */
@@ -232,10 +242,10 @@
       };
       for (const key in vars) chip.style.setProperty(key, vars[key]);
 
-      const live = wHero < 0.995;
-      const opacity = mix(heroVar("--presence", 1), 1, own);
+      const live = railMode ? wHero < 0.995 : cornerIn > 0.01;
+      const opacity = railMode ? mix(heroVar("--presence", 1), 1, own) : cornerIn;
       chip.classList.toggle("cj-live", live);
-      html.classList.toggle("cj-handoff", live);
+      html.classList.toggle("cj-handoff", live && railMode);
       chip.style.opacity = live ? opacity.toFixed(3) : 0;
       const s = Math.max(1, size);
       /* Fully docked: switch to page coordinates so the compositor scrolls it with the slot */

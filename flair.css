@@ -59,10 +59,10 @@
     color: var(--accent);
   }
   3% {
-    color: #fbf6ff;
+    color: #fffdf6;
     text-shadow:
-      0 0 14px #c3a4ff,
-      0 0 34px #9b6bff99;
+      0 0 14px #ffe7a4,
+      0 0 34px #ffd86b99;
   }
 }
 .hero h1 .ch-wrap {
@@ -133,7 +133,7 @@
   padding: clamp(26px, 4vw, 54px) 0;
   border-top: 1px solid var(--line);
   background:
-    radial-gradient(ellipse 60% 120% at 50% 50%, #241a3355, transparent 70%),
+    radial-gradient(ellipse 60% 120% at 50% 50%, #21262c55, transparent 70%),
     var(--bg);
   mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
 }
@@ -151,7 +151,7 @@
   font-weight: 600;
   letter-spacing: -0.055em;
   line-height: 1.12;
-  color: #ece9f4;
+  color: #eceef1;
 }
 .ticker-row i {
   font-style: normal;
@@ -163,11 +163,11 @@
   font: italic 400 clamp(2.2rem, 5.6vw, 5.4rem) / 1.12 var(--editorial);
   letter-spacing: -0.03em;
   color: transparent;
-  -webkit-text-stroke: 1px #8a77a3;
+  -webkit-text-stroke: 1px #838c97;
 }
 .ticker-row.outline i {
   -webkit-text-stroke: 0;
-  color: #6f5d86;
+  color: #68717b;
   font-style: normal;
 }
 .fx-still .ticker-row p:nth-child(n + 2) {
@@ -234,7 +234,7 @@
   margin: -320px 0 0 -320px;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(closest-side, #a77bff1c, #a77bff08 55%, transparent);
+  background: radial-gradient(closest-side, #ffdc7b1c, #ffdc7b08 55%, transparent);
   opacity: 0;
   transition: opacity 0.5s;
   will-change: transform;
