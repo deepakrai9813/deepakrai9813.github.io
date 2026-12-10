@@ -2122,3 +2122,141 @@ footer {
       rotate(calc(10deg - var(--unfold, 0) * 9deg));
   }
 }
+
+/* ---------- Compute Core: alignment guides and circuit traces between the layers ----------
+   Each SVG sits between two plates inside .hardware, so it shares their transforms and is
+   occluded by the plate above it, like a real conduit. Only shown in the cinematic scene. */
+.core-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+  opacity: 0;
+}
+.link-guides {
+  stroke: #b9a3dc;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 7;
+  opacity: 0.7;
+}
+.link-traces {
+  stroke: #8f6fc4;
+  stroke-width: 1.8;
+  opacity: 0.55;
+}
+.link-pulses {
+  stroke: #e6d6ff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.09 0.91;
+  stroke-dashoffset: 0.09;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic .scene.in-view:is([data-stage="explode"], [data-stage="architecture"], [data-stage="reassemble"]) .link-pulses {
+    opacity: 1;
+  }
+  .cinematic .scene.in-view .link-pulses path {
+    animation: link-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .cinematic .scene.in-view .link-pulses path:nth-child(2) { animation-delay: -0.6s; }
+  .cinematic .scene.in-view .link-pulses path:nth-child(3) { animation-delay: -1.2s; }
+  .cinematic .scene.in-view .link-pulses path:nth-child(4) { animation-delay: -1.8s; }
+  /* reassembly: every trace fires together */
+  .cinematic .scene.in-view[data-stage="reassemble"] .link-pulses path {
+    animation-delay: 0s;
+    animation-duration: 1.2s;
+  }
+  @keyframes link-pulse {
+    from { stroke-dashoffset: 0.09; }
+    to { stroke-dashoffset: -0.91; }
+  }
+}
+html.paused .link-pulses path { animation-play-state: paused; }
+
+/* ---------- Project Sentinel: breaker states ---------- */
+.breaker {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 0.64rem var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b1e7d5;
+}
+.breaker i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6fe0b4;
+  box-shadow: 0 0 0 3px #6fe0b41f;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.endpoints small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.endpoints span,
+.routes path {
+  transition: color 0.35s, border-color 0.35s, opacity 0.35s, stroke 0.35s, background 0.35s;
+}
+.routes .late {
+  animation-delay: -0.9s !important;
+}
+[data-state="failed"] .breaker i {
+  background: #ff8f7d;
+  box-shadow: 0 0 0 3px #ff8f7d24;
+}
+[data-state="probing"] .breaker i {
+  background: #f2c86b;
+  box-shadow: 0 0 0 3px #f2c86b24;
+}
+[data-state="probing"] .endpoints .ep-primary {
+  color: #f6dca2;
+  border-color: #a88d53;
+  border-style: dashed;
+}
+[data-state="restored"] .endpoints .ep-primary {
+  border-color: #a4e5c9;
+  background: #1a3a31;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-state="restored"] .endpoints .ep-primary {
+    animation: restored 1.1s var(--ease);
+  }
+  @keyframes restored {
+    from { box-shadow: 0 0 0 0 #a4e5c966; }
+    to { box-shadow: 0 0 0 9px #a4e5c900; }
+  }
+}
+
+/* ---------- BIAN: the answer side reads as the "document" side ---------- */
+.flash-card #flip[data-side="answer"] {
+  background: #2a1d3d;
+  color: #f4edff;
+  border-color: #2a1d3d;
+}
+.study-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 40%), #ffffff40, transparent 45%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project:hover .study-visual::after {
+    opacity: 1;
+  }
+}

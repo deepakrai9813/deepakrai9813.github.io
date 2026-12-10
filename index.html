@@ -18,6 +18,8 @@
       crossorigin
     />
     <link rel="preload" as="style" href="./style.css" />
+    <!-- script.js loads GSAP + ScrollTrigger from assets/vendor only where the cinematic
+         scene runs (desktop, motion allowed). Without them it drives the same timeline natively. -->
     <script src="./script.js"></script>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./journey.css" />
@@ -138,6 +140,7 @@
                     height="900"
                     alt=""
                   />
+                  <svg class="core-links gap-low" viewBox="0 0 900 900" aria-hidden="true" focusable="false"><g class="link-guides"><path /><path /></g><g class="link-traces"><path /><path /><path /><path /></g><g class="link-pulses"><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /></g></svg>
                   <img
                     class="plate wafer"
                     src="./assets/core-wafer.webp"
@@ -150,6 +153,7 @@
                     height="900"
                     alt=""
                   />
+                  <svg class="core-links gap-high" viewBox="0 0 900 900" aria-hidden="true" focusable="false"><g class="link-guides"><path /><path /></g><g class="link-traces"><path /><path /><path /><path /></g><g class="link-pulses"><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /></g></svg>
                   <img
                     class="plate cap"
                     src="./assets/core-cap.webp"
@@ -343,9 +347,11 @@
           <article class="project" id="sentinel">
             <div
               class="sentinel-visual"
+              data-state="healthy"
               role="group"
               aria-label="Illustration of the gateway routing traffic"
             >
+              <span class="breaker" aria-hidden="true"><i></i><span>Circuit closed</span></span>
               <div class="diagram">
                 <div class="gateway">
                   <svg class="icon" aria-hidden="true">
@@ -364,10 +370,13 @@
                   />
                   <path id="backup-path" d="M100 0v10q0 5 5 5h57q5 0 5 5v22" />
                   <use href="#primary-path" class="packet primary-packet" />
+                  <use href="#primary-path" class="packet primary-packet late" />
                   <use href="#backup-path" class="packet backup-packet" />
+                  <use href="#backup-path" class="packet backup-packet late" />
                 </svg>
                 <div class="endpoints">
-                  <span>Primary API</span><span>Backup API</span>
+                  <span class="ep-primary">Primary API<small>Healthy</small></span
+                  ><span class="ep-backup">Backup API<small>Standby</small></span>
                 </div>
               </div>
               <button type="button" id="route" aria-pressed="false" hidden>
