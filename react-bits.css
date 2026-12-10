@@ -1,0 +1,108 @@
+/* React Bits (reactbits.dev), ported without React: Click Spark, Shiny Text, Spotlight Card.
+   Licence notice: see the header of react-bits.js (MIT + Commons Clause, (c) 2026 David Haz). */
+
+/* ---------- Click Spark ---------- */
+.rb-spark {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* ---------- Shiny Text ---------- */
+.rb-shiny {
+  background-image: linear-gradient(
+    120deg,
+    currentColor 0%,
+    currentColor 42%,
+    #ffffff 50%,
+    currentColor 58%,
+    currentColor 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rb-shiny {
+    animation: rb-shine 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .module figcaption.rb-shiny,
+  .rail-title.rb-shiny {
+    animation-delay: 1.4s;
+  }
+}
+@keyframes rb-shine {
+  0%,
+  58% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+.paused .rb-shiny {
+  animation-play-state: paused;
+}
+
+/* ---------- Spotlight Card ---------- */
+.rb-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.rb-light,
+.rb-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--rb-on, 0);
+}
+.rb-light {
+  z-index: 3;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle calc(400px * var(--rb-size, 1)) at var(--rb-x, 50%) var(--rb-y, 50%),
+    #a874ff2e,
+    #a874ff0d 45%,
+    transparent 70%
+  );
+}
+.rb-edge {
+  z-index: 4;
+  padding: 1px;
+  background: radial-gradient(
+    circle calc(240px * var(--rb-size, 1)) at var(--rb-x, 50%) var(--rb-y, 50%),
+    #e9b8ff,
+    #a874ffaa 35%,
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* the spotlight replaces the older pointer light on these cards */
+.rb .project::after,
+.rb .stack-grid > a::after {
+  display: none;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .rb-light {
+    display: none;
+  }
+}
+/* the hero identity line is near-white, so it rests a step dimmer for the shine to read */
+.hero .identity.rb-shiny {
+  color: #b9b2cc;
+}
+.rb-shiny i {
+  -webkit-text-fill-color: var(--accent);
+}
