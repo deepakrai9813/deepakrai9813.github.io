@@ -646,7 +646,7 @@ function mount() {
     $("#card-text").textContent = answer
       ? "The question and relevant text from the PDF."
       : "What gives an AI tutor context?";
-    flip.textContent = answer ? "Show question" : "Reveal answer";
+    $(".btn-label", flip).textContent = answer ? "Show question" : "Reveal answer";
     cardAnimation?.cancel();
     if (!reduced.matches)
       // the new side turns into view, like a card being flipped toward you
@@ -683,12 +683,38 @@ function mount() {
     clearTimeout(probeTimer);
     const failing = !["failed", "probing"].includes(sentinel.dataset.state);
     route.setAttribute("aria-pressed", String(failing));
-    route.textContent = failing ? "Restore primary" : "Simulate failover";
+    $(".btn-label", route).textContent = failing ? "Restore primary" : "Simulate failover";
     if (failing) return setSentinel("failed");
     // recovery goes through the half-open state first, as Sentinel's breaker does
     setSentinel(reduced.matches ? "restored" : "probing");
     if (!reduced.matches)
       probeTimer = setTimeout(() => setSentinel("restored"), 900);
+  });
+
+  /* Buttons: orchid while pressed and briefly after, plus a ripple from the click point. */
+  const PRESS_MS = 650;
+  listen(document, "pointerdown", (e) => {
+    const button = e.target.closest?.(
+      ".primary, .profile, .flash-card #flip, .sentinel-visual #route",
+    );
+    if (!button || e.button > 0) return;
+    const r = button.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    ripple.setAttribute("aria-hidden", "true");
+    const size = Math.hypot(r.width, r.height) * 2;
+    ripple.style.cssText = `--rx:${e.clientX - r.left}px;--ry:${e.clientY - r.top}px;--rs:${size}px`;
+    button.append(ripple);
+    setTimeout(() => ripple.remove(), PRESS_MS + 50);
+  });
+  listen(document, "click", (e) => {
+    const button = e.target.closest?.(
+      ".primary, .profile, .flash-card #flip, .sentinel-visual #route",
+    );
+    if (!button) return;
+    button.classList.add("is-pressed");
+    clearTimeout(button._pressTimer);
+    button._pressTimer = setTimeout(() => button.classList.remove("is-pressed"), PRESS_MS);
   });
 
   if ("IntersectionObserver" in window) {

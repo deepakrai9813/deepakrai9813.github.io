@@ -1,13 +1,13 @@
 @font-face {
-  font-family: Instrument;
-  src: url("./assets/instrument-sans.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: Geist;
+  src: url("./assets/geist-var.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Plex;
-  src: url("./assets/plex-mono.woff2") format("woff2");
-  font-weight: 500;
+  font-family: "JetBrains Mono";
+  src: url("./assets/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 100 800;
   font-display: swap;
 }
 :root {
@@ -18,8 +18,9 @@
   --muted: #b8b7c4;
   --accent: #c3a4ff;
   --line: #30303a;
-  --mono: Plex, monospace;
-  font-family: Instrument, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --sans: Geist, Arial, sans-serif;
+  font-family: var(--sans);
   background: var(--bg);
   color: var(--text);
   scroll-behavior: smooth;
@@ -358,7 +359,7 @@ h2 {
   letter-spacing: 0.07em;
 }
 .study-sign {
-  font: 2.25rem/1 Instrument;
+  font: 2.25rem/1 var(--sans);
   color: #6341a4;
 }
 .flash-content {
@@ -2259,4 +2260,159 @@ html.paused .link-pulses path { animation-play-state: paused; }
   .project:hover .study-visual::after {
     opacity: 1;
   }
+}
+
+/* =====================================================================
+   Theme: "Midnight violet". Colour and type only; no layout values.
+   Ink-black ground with a violet cast, a vivid violet taken from the
+   chip's glow, and an orchid used for pressed states and highlights.
+   ===================================================================== */
+:root {
+  --bg: #08070d;
+  --panel: #110e19;
+  --text: #f4f1fb;
+  --muted: #aba5bd;
+  --line: #2a2436;
+  --accent: #a874ff;
+  --accent-hover: #bc95ff;
+  --accent-press: #e070ff; /* orchid: the colour a button takes when clicked */
+  --accent-ink: #12061f; /* text on accent fills (7:1 on --accent) */
+  --wire: #9b7ae0;
+}
+body {
+  font-family: var(--sans);
+  font-feature-settings: "ss01", "cv11";
+}
+h1,
+h2,
+h3,
+.brand {
+  font-family: var(--sans);
+}
+.header nav a {
+  color: #cbc6d9;
+}
+.dash,
+.page-progress {
+  background: linear-gradient(90deg, var(--accent), var(--accent-press));
+}
+
+/* ---------- buttons ---------- */
+.primary,
+.profile,
+.flash-card #flip,
+.sentinel-visual #route {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    box-shadow 0.35s var(--ease),
+    transform 0.18s var(--ease);
+}
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    0 8px 24px -12px #a874ffaa;
+}
+.primary:hover {
+  background: var(--accent-hover);
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    0 12px 30px -12px #bc95ffcc;
+}
+.profile {
+  border-color: #3a3150;
+  background: #14101e;
+}
+.profile:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  background: #1c1530;
+}
+.flash-card #flip {
+  border-color: #5b2fa8;
+  color: #3b1c74;
+}
+.flash-card #flip:hover {
+  background: #e6d8ff;
+}
+.flash-card #flip[data-side="answer"] {
+  background: #5b2fa8;
+  border-color: #5b2fa8;
+  color: #fff;
+}
+/* pressed: the button turns orchid while held, and keeps it briefly after the click */
+.primary:active,
+.primary.is-pressed {
+  background: var(--accent-press);
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    0 0 0 4px #e070ff33,
+    0 10px 30px -10px #e070ffcc;
+}
+.profile:active,
+.profile.is-pressed {
+  background: #2a1540;
+  border-color: var(--accent-press);
+  color: #fff;
+  box-shadow: 0 0 0 4px #e070ff26;
+}
+.flash-card #flip:active,
+.flash-card #flip.is-pressed {
+  background: #b04ee0;
+  border-color: #b04ee0;
+  color: #fff;
+}
+.sentinel-visual #route:active,
+.sentinel-visual #route.is-pressed {
+  background: #6fe0b4;
+  border-color: #6fe0b4;
+  color: #0b231c;
+}
+.primary:active,
+.profile:active,
+.flash-card #flip:active,
+.sentinel-visual #route:active {
+  transform: scale(0.97);
+}
+/* click ripple, added by script.js at the pointer position */
+.ripple {
+  position: absolute;
+  z-index: -1;
+  left: var(--rx);
+  top: var(--ry);
+  width: var(--rs);
+  height: var(--rs);
+  margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffffb0, #ffffff40 60%, transparent);
+  pointer-events: none;
+  animation: ripple 0.65s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes ripple {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ripple {
+    display: none;
+  }
+}
+.hero h1 {
+  letter-spacing: -0.058em;
+}
+h2 {
+  letter-spacing: -0.055em;
 }
