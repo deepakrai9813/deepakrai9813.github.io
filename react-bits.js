@@ -28,7 +28,7 @@
      Line sparks burst from every click, in the theme's violet, orchid and white.
      One fixed canvas for the page, drawn only while a burst is alive. */
   const SPARK = {
-    colors: ["#a874ff", "#e070ff", "#ffffff"],
+    colors: ["#f2c230", "#ffe08a", "#ffffff"],
     size: 12, // line length
     radius: 26, // how far the sparks travel
     count: 8,

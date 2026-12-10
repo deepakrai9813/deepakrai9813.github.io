@@ -52,7 +52,7 @@
       return b;
     });
     const plate = (n) =>
-      `<img class="cj-plate cj-${n}" src="./assets/core-${n}-540.webp" width="540" height="540" alt="" decoding="async" />`;
+      `<img class="cj-plate cj-${n}" src="./assets/core-${n}-signal-540.webp" width="540" height="540" alt="" decoding="async" />`;
     const chip = document.createElement("div");
     chip.className = "cj-chip";
     chip.setAttribute("aria-hidden", "true");

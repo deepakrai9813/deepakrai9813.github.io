@@ -67,8 +67,8 @@
   mix-blend-mode: screen;
   background: radial-gradient(
     circle calc(400px * var(--rb-size, 1)) at var(--rb-x, 50%) var(--rb-y, 50%),
-    #a874ff2e,
-    #a874ff0d 45%,
+    #ffda742e,
+    #ffda740d 45%,
     transparent 70%
   );
 }
@@ -77,8 +77,8 @@
   padding: 1px;
   background: radial-gradient(
     circle calc(240px * var(--rb-size, 1)) at var(--rb-x, 50%) var(--rb-y, 50%),
-    #e9b8ff,
-    #a874ffaa 35%,
+    #ffecb8,
+    #ffda74aa 35%,
     transparent 70%
   );
   -webkit-mask:
@@ -101,7 +101,7 @@
 }
 /* the hero identity line is near-white, so it rests a step dimmer for the shine to read */
 .hero .identity.rb-shiny {
-  color: #b9b2cc;
+  color: #b9bfc5;
 }
 .rb-shiny i {
   -webkit-text-fill-color: var(--accent);
