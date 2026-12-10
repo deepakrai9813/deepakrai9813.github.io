@@ -42,6 +42,7 @@
     const canvas = document.createElement("canvas");
     canvas.className = "rb-spark";
     canvas.setAttribute("aria-hidden", "true");
+    canvas.hidden = true; // an empty full-screen canvas still costs a blend every frame
     document.body.append(canvas);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -103,6 +104,7 @@
       }
       ctx.globalAlpha = 1;
       if (bursts.length) raf = requestAnimationFrame(frame);
+      else canvas.hidden = true;
     }
 
     function spawn(x, y) {
@@ -122,6 +124,7 @@
         })),
       });
       while (bursts.length > 32) bursts.shift();
+      canvas.hidden = false;
       if (!raf) raf = requestAnimationFrame(frame);
     }
 
@@ -166,6 +169,8 @@
       edge.className = "rb-edge";
       light.setAttribute("aria-hidden", "true");
       edge.setAttribute("aria-hidden", "true");
+      light.append(document.createElement("i"));
+      edge.append(document.createElement("i"));
       card.prepend(light);
       card.append(edge);
       const state = { x: 0, y: 0, tx: 0, ty: 0, presence: 0, target: 0, flare: 0, pressed: false, raf: 0, last: 0 };
@@ -188,6 +193,7 @@
           Math.abs(state.ty - state.y) < 0.2 &&
           Math.abs(state.target - state.presence) < 0.003 &&
           Math.abs(press - state.flare) < 0.003;
+        card.classList.toggle("rb-lit", state.presence > 0.003 || state.target > 0);
         if (!settled) state.raf = requestAnimationFrame(tick);
         else state.last = 0;
       };
@@ -278,7 +284,7 @@
     const S = () => ({ x: 0, v: 0 });
     const cx = S(), cy = S(), hw = S(), hh = S(), rad = S(), turn = S(), lock = S(), press = S(), presence = S();
     const pointer = { x: 0, y: 0, inside: false, seen: false, pressed: false };
-    let target = null, targetRadius = 0, quarter = 0, spinSpeed = 0, raf = 0, last = 0, rescan = false, lastColor = "";
+    let target = null, targetRadius = 0, quarter = 0, spinSpeed = 0, raf = 0, last = 0, rescan = false, lastScan = 0, lastColor = "";
 
     const find = (x, y, el) => {
       const node = el || document.elementFromPoint(x, y);
@@ -298,8 +304,10 @@
       raf = 0;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      if (rescan) {
+      // hit-testing forces layout, so while scrolling it runs at most every 120 ms
+      if (rescan && now - lastScan > 120) {
         rescan = false;
+        lastScan = now;
         if (pointer.inside) lockOn(find(pointer.x, pointer.y));
       }
       if (target && !target.isConnected) lockOn(null);
@@ -366,7 +374,7 @@
         Math.abs(cx.v) + Math.abs(cy.v) + Math.abs(hw.v) + Math.abs(hh.v) + Math.abs(turn.v) > 0.01 ||
         Math.abs(gx - cx.x) + Math.abs(gy - cy.x) > 0.05 ||
         Math.abs(lock.v) + Math.abs(press.v) + Math.abs(presence.v) > 0.001;
-      if (!resting && (spinning || moving || locked)) raf = requestAnimationFrame(frame);
+      if (!resting && (spinning || moving || locked || rescan)) raf = requestAnimationFrame(frame);
       else last = 0;
     }
     const wake = () => {
@@ -441,10 +449,24 @@
       grain.style.opacity = GRAIN.opacity;
     });
 
-    let raf = 0, last = 0;
+    let raf = 0, last = 0, resting = false, restTimer = 0;
+    // while the page scrolls the grain fades out, so scroll frames skip blending a
+    // full-screen layer; it returns a moment after the page comes to rest
+    addEventListener("scroll", () => {
+      if (!resting) {
+        resting = true;
+        layer.classList.add("rb-noise-rest");
+      }
+      clearTimeout(restTimer);
+      restTimer = setTimeout(() => {
+        resting = false;
+        layer.classList.remove("rb-noise-rest");
+        start();
+      }, 260);
+    }, { passive: true });
     const tick = (now) => {
       raf = 0;
-      if (reduced.matches || document.hidden) return;
+      if (reduced.matches || document.hidden || resting) return;
       if (now - last >= 1000 / GRAIN.fps) {
         last = now;
         const x = Math.floor(Math.random() * GRAIN.tile), y = Math.floor(Math.random() * GRAIN.tile);
@@ -453,9 +475,9 @@
       }
       raf = requestAnimationFrame(tick);
     };
-    const start = () => {
-      if (!raf && !reduced.matches && !document.hidden) raf = requestAnimationFrame(tick);
-    };
+    function start() {
+      if (!raf && !reduced.matches && !document.hidden && !resting) raf = requestAnimationFrame(tick);
+    }
     document.addEventListener("visibilitychange", start);
     reduced.addEventListener?.("change", start);
     start();

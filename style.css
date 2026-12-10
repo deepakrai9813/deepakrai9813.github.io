@@ -2767,3 +2767,77 @@ html .outro h2 em {
     font-size: min(3.6rem, 15.5vw);
   }
 }
+
+/* =====================================================================
+   Smoothness: the moving parts of the hero get their own GPU layers, so a
+   scroll frame only moves finished pictures instead of repainting them.
+   Measured before this: the dot grid, chip and camera were re-rastered on
+   every scroll frame (about 3 s of raster work in a 2 s scroll).
+   ===================================================================== */
+/* standby is still apart from a gentle float, so the chip stays one picture there;
+   from activation on, where the layers move apart, each part gets its own layer */
+.cinematic .scene:not([data-stage="standby"]) :is(.camera, .chip-tilt, .plate, .core-links, .dot-field),
+.cinematic .scene:not([data-stage="standby"]) .hardware::after {
+  will-change: transform;
+}
+.cinematic .scene:not([data-stage="standby"]) .dot-field::after {
+  will-change: opacity;
+}
+/* the link pulses only animate in the stages where they can be seen */
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic .scene.in-view .link-pulses path {
+    animation-play-state: paused;
+  }
+  .cinematic .scene.in-view:is([data-stage="explode"], [data-stage="architecture"], [data-stage="reassemble"]) .link-pulses path {
+    animation-play-state: running;
+  }
+}
+/* Lenis smooth scrolling (from lenis.css, MIT) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+/* the dial: in the cinematic scene its index arc turns as a whole layer
+   (elsewhere it turns inside the SVG, so the rotated box never widens the page) */
+.cinematic .draft-arc .index-arc {
+  transform: none;
+}
+.cinematic .draft-arc {
+  transform: rotate(var(--dial-angle, -8deg));
+}
+.cinematic .scene:not([data-stage="standby"]) .draft {
+  will-change: transform, opacity;
+}
+/* project cards: the hover tilt keeps one raster, and the hover glow fades as a layer
+   instead of repainting a large blurred shadow on every frame of the transition */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cj-on .project {
+    will-change: transform;
+    transition:
+      transform 0.6s var(--ease),
+      border-color 0.3s;
+  }
+  .cj-on .project:hover {
+    box-shadow: none;
+  }
+  .cj-on .project::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 24px 60px -30px #ffd86b66;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .cj-on .project:hover::before {
+    opacity: 1;
+  }
+}

@@ -65,23 +65,13 @@
 }
 .rb-light {
   z-index: 3;
+  overflow: hidden;
   mix-blend-mode: screen;
-  background: radial-gradient(
-    circle calc(400px * var(--rb-size, 1)) at var(--rb-x, 50%) var(--rb-y, 50%),
-    #ffda742e,
-    #ffda740d 45%,
-    transparent 70%
-  );
 }
 .rb-edge {
   z-index: 4;
   padding: 1px;
-  background: radial-gradient(
-    circle calc(240px * var(--rb-size, 1)) at var(--rb-x, 50%) var(--rb-y, 50%),
-    #ffecb8,
-    #ffda74aa 35%,
-    transparent 70%
-  );
+  overflow: hidden;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -89,6 +79,34 @@
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
+}
+/* the light itself is a fixed picture moved with a transform: following the
+   pointer never repaints the card */
+.rb-light i,
+.rb-edge i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transform: translate3d(var(--rb-x, 50%), var(--rb-y, 50%), 0) scale(var(--rb-size, 1));
+  will-change: transform;
+  pointer-events: none;
+}
+.rb-light i {
+  width: 800px;
+  height: 800px;
+  margin: -400px 0 0 -400px;
+  background: radial-gradient(closest-side, #ffda742e, #ffda740d 45%, transparent 70%);
+}
+.rb-edge i {
+  width: 480px;
+  height: 480px;
+  margin: -240px 0 0 -240px;
+  background: radial-gradient(closest-side, #ffecb8, #ffda74aa 35%, transparent 70%);
+}
+.rb-spotlight.rb-lit .rb-light,
+.rb-spotlight.rb-lit .rb-edge {
+  will-change: opacity;
 }
 /* the spotlight replaces the older pointer light on these cards */
 .rb .project::after,
@@ -139,6 +157,13 @@
   z-index: 70;
   overflow: hidden;
   pointer-events: none;
+}
+.rb-noise {
+  transition: opacity 0.35s ease;
+}
+.rb-noise.rb-noise-rest {
+  opacity: 0;
+  transition-duration: 0.12s;
 }
 .rb-noise-grain {
   position: absolute;

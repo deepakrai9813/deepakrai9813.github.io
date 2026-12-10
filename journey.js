@@ -108,7 +108,8 @@
           : s.el.getBoundingClientRect().top +
             scrollY -
             parseFloat(getComputedStyle(s.el).scrollMarginTop || 0);
-      scrollTo({ top, behavior: reduced.matches ? "auto" : "smooth" });
+      if (window.portfolioGlideTo) window.portfolioGlideTo(top);
+      else scrollTo({ top, behavior: reduced.matches ? "auto" : "smooth" });
     }
 
     function heroVar(name, fallback) {

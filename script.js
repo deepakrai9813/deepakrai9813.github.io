@@ -41,7 +41,7 @@ const TRACKS = {
   exit: [[0.9, 1, 0, 1]],
 };
 const HERO = {
-  scrub: 0.7, // seconds the scene takes to catch up with the scrollbar
+  scrub: 0.4, // seconds the scene takes to catch up; Lenis already eases the wheel
   capLift: 20, // % of the chip box the top plate rises
   baseDrop: 17, // % the board drops
   waferRise: 1.2,
@@ -135,6 +135,54 @@ function loadGSAP() {
   return gsapRequest;
 }
 if (useDesktopScene()) loadGSAP();
+
+/* Smooth scrolling (Lenis, MIT, assets/vendor). It eases mouse-wheel scrolling on desktop,
+   so the scrubbed scene glides instead of stepping one wheel notch at a time.
+   Touch, keyboard and reduced motion keep the browser's own scrolling. */
+const SMOOTH_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+function startSmoothScroll() {
+  if (window.portfolioLenis || !matchMedia(SMOOTH_MEDIA).matches) return;
+  const script = document.createElement("script");
+  script.src = "./assets/vendor/lenis.min.js";
+  script.onload = () => {
+    if (window.portfolioLenis || !window.Lenis || !matchMedia(SMOOTH_MEDIA).matches) return;
+    const lenis = new window.Lenis({
+      lerp: 0.11,
+      autoRaf: true,
+      allowNestedScroll: true, // code panels keep their own scrolling
+      stopInertiaOnNavigate: true, // in-page links take over cleanly
+    });
+    // the scrubbed timeline reads the new position in the same frame
+    lenis.on("scroll", () => window.ScrollTrigger?.update());
+    window.portfolioLenis = lenis;
+    // in-page links glide with the same easing, even when clicked mid-glide
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const hash = link.getAttribute("href");
+      const target = hash === "#top" ? 0 : document.getElementById(hash.slice(1));
+      if (target === null) return;
+      if (e.detail === 0) {
+        // keyboard: let the browser move focus with the jump, just stop the glide first
+        lenis.stop();
+        requestAnimationFrame(() => lenis.start());
+        return;
+      }
+      e.preventDefault();
+      if (location.hash !== hash) history.pushState(null, "", hash);
+      lenis.scrollTo(target, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    });
+  };
+  document.head.append(script);
+}
+startSmoothScroll();
+/* One way to glide to a position, so a programmatic scroll never fights the wheel easing. */
+function glideTo(top) {
+  const lenis = window.portfolioLenis;
+  if (lenis && !reduced.matches) lenis.scrollTo(top, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
+  else scrollTo({ top, behavior: reduced.matches ? "auto" : "smooth" });
+}
+window.portfolioGlideTo = glideTo;
 
 function mount() {
   const lifetime = new AbortController();
@@ -271,14 +319,12 @@ function mount() {
   for (const stop of chapterStops) {
     listen(stop, "click", () => {
       if (!cinematic || !geometry) return;
-      scrollTo({
-        top:
-          geometry.start +
+      glideTo(
+        geometry.start +
           (STAGES.find(([name]) => name === stop.dataset.name)?.[2] ??
             Number(stop.dataset.seek)) *
             geometry.length,
-        behavior: "smooth",
-      });
+      );
     });
   }
   function measure() {
