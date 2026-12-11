@@ -15,16 +15,49 @@
 <link rel="stylesheet" href="style.css">
 <script>
   (function (d) {
-    var r = d.documentElement, plain = false;
-    try { plain = localStorage.getItem("dr-mode") === "plain" || location.hash === "#plain"; } catch (e) {}
+    // two looks for one page: Professional (class "plain") and Decorated (the default)
+    var r = d.documentElement, plain = false, v = null, h = location.hash;
+    try { plain = localStorage.getItem("dr-mode") === "plain"; } catch (e) {}
+    // the switch leaves a note in window.name, which survives the reload even where storage is blocked
+    try { if (window.name.indexOf("dr-veil:") === 0) { v = JSON.parse(window.name.slice(8)); window.name = ""; } } catch (e) {}
+    if (h === "#plain" || h === "#professional") plain = true; else if (h === "#decorated") plain = false;
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     r.classList.add(plain ? "plain" : "js");
-    if (!plain && !matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("motion");
+    if (!plain && !still) r.classList.add("motion");
+    // arriving from the style switch: the curtain is already down, and lifts once the page is ready
+    if (v && v.t && Date.now() - v.t < 10000 && !still) {
+      r.classList.add("veil-on", plain ? "veil-pro" : "veil-deco");
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      setTimeout(function () { if (!r.dataset.veil) r.classList.remove("veil-on"); }, 4500);
+    }
     // never leave content hidden if scripts fail
     setTimeout(function () { r.classList.add("ready"); }, 4000);
   })(document);
 </script>
 </head>
 <body>
+<!-- the curtain used when switching between Professional and Decorated -->
+<div class="veil" id="veil" aria-hidden="true">
+  <div class="veil-sheet"></div>
+  <div class="veil-sky"></div>
+  <div class="veil-clouds">
+    <i style="--x:50%;--y:50%;--s:96vmax" data-d="0,0"></i>
+    <i style="--x:8%;--y:18%;--s:70vmax" data-d="-1,-.7"></i>
+    <i style="--x:92%;--y:16%;--s:72vmax" data-d="1,-.75"></i>
+    <i style="--x:10%;--y:86%;--s:76vmax" data-d="-1,.8"></i>
+    <i style="--x:90%;--y:88%;--s:74vmax" data-d="1,.8"></i>
+    <i style="--x:50%;--y:-6%;--s:64vmax" data-d="0,-1"></i>
+    <i style="--x:50%;--y:106%;--s:68vmax" data-d="0,1"></i>
+    <i style="--x:-6%;--y:50%;--s:66vmax" data-d="-1,0"></i>
+    <i style="--x:106%;--y:50%;--s:66vmax" data-d="1,0"></i>
+  </div>
+  <div class="veil-label">
+    <small>Switching to</small>
+    <b class="vw-pro">Professional</b>
+    <b class="vw-deco">Decorated</b>
+    <span class="veil-line"><i></i></span>
+  </div>
+</div>
 <a class="skip" href="#work">Skip to the work</a>
 
 <!-- intro: the first request -->
@@ -63,7 +96,12 @@
   </nav>
   <div class="top-actions">
     <button class="kbtn" id="palette-open" type="button" aria-haspopup="dialog" title="Command menu"><span class="kbd">Ctrl K</span><span class="sr">Open command menu</span></button>
-    <button class="mode" id="mode" type="button" aria-pressed="false">Read as plain text</button>
+    <div class="style-switch" role="group" aria-label="Portfolio style">
+      <span class="ss-thumb" aria-hidden="true"></span>
+      <button type="button" class="ss-btn ss-pro" data-style="pro" aria-pressed="false">Professional</button>
+      <button type="button" class="ss-btn ss-deco" data-style="deco" aria-pressed="true"><svg class="ss-leaf" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><defs><linearGradient id="ssg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f8a3c"/><stop offset=".55" stop-color="#9ad14a"/><stop offset="1" stop-color="#f2c53c"/></linearGradient></defs><path d="M4.5 19.5C4.5 11 10 4.8 20.5 3.5 19.6 13.4 13.5 19.5 4.5 19.5Z" fill="url(#ssg)"/><path d="M4.5 19.5 15 9" stroke="rgb(255 255 255 / .7)" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg><span>Decorated</span></button>
+      <span class="ss-nudge" aria-hidden="true"><i></i>See it come alive</span>
+    </div>
   </div>
 </header>
 
@@ -79,7 +117,25 @@
       <div class="hero-head">
         <h1 id="hero-title" class="name"><span class="name-txt" data-glyph>Deepak Rai</span></h1>
         <p class="lede" data-words>Full-stack developer. I build the whole request: the screen you tap, the API it calls, the data it lands in, and the server it ships from.</p>
+        <p class="pro-cta pro-only"><a class="btn" href="#work">View projects</a><a class="btn ghost" href="https://github.com/deepakrai9813">GitHub profile</a></p>
       </div>
+      <aside class="glance pro-only" aria-label="At a glance">
+        <div class="g-id"><span class="g-mono" aria-hidden="true">DR</span><p><b>Deepak Rai</b><span>Full-stack developer</span></p></div>
+        <ul class="g-stats">
+          <li><b data-count="4">4</b><span>Projects built end to end</span></li>
+          <li><b data-count="5">5</b><span>Layers of the stack</span></li>
+          <li><b>2026</b><span>Latest work</span></li>
+        </ul>
+        <p class="g-label">Works across</p>
+        <ul class="g-layers">
+          <li><i class="k-ui"></i><b>Interface</b><span>React, Next.js, TypeScript</span></li>
+          <li><i class="k-api"></i><b>API</b><span>Node.js, Express, Go</span></li>
+          <li><i class="k-data"></i><b>Data</b><span>Prisma, NextAuth</span></li>
+          <li><i class="k-ai"></i><b>AI</b><span>Groq, Llama 3.3, pdf.js</span></li>
+          <li><i class="k-ops"></i><b>Ops</b><span>Docker, GitHub Actions, Vitest</span></li>
+        </ul>
+        <a class="g-link" href="https://github.com/deepakrai9813">github.com/deepakrai9813</a>
+      </aside>
 
       <div class="stage">
         <div class="beam" aria-hidden="true"></div>

@@ -255,19 +255,171 @@
     } else vizzes.forEach(([, s]) => s.still());
   }
 
-  /* ================= plain-text mode ================= */
-  const modeBtn = $("#mode");
-  modeBtn.textContent = PLAIN ? "Switch to live mode" : "Read as plain text";
-  modeBtn.setAttribute("aria-pressed", String(PLAIN));
-  function toggleMode() {
-    const toPlain = !PLAIN;
-    try { localStorage.setItem("dr-mode", toPlain ? "plain" : "live"); } catch {}
-    if (toPlain) location.hash = "plain";
-    else if (location.hash === "#plain") history.replaceState(null, "", location.pathname + location.search);
-    document.body.style.transition = "opacity .25s"; document.body.style.opacity = "0";
-    setTimeout(() => location.reload(), 250);
+  /* ================= style switch: Professional | Decorated ================= */
+  // The two looks are two builds of one page. Switching drops a curtain (a clean sheet toward Professional,
+  // clouds and a gust of leaves toward Decorated), reloads behind it, and lifts the curtain on the other side.
+  const STYLE = PLAIN ? "pro" : "deco";
+  const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const VEIL_IN = root.classList.contains("veil-on");
+  const hooks = { gust: null, burst: null };
+  let veilOpen = () => {}; const veilOpening = new Promise(r => (veilOpen = r));
+  if (!VEIL_IN) veilOpen();
+  const sw = $(".style-switch"), swBtns = $$(".ss-btn", sw), thumb = $(".ss-thumb", sw), nudge = $(".ss-nudge", sw);
+  const pressedBtn = () => swBtns.find(b => b.getAttribute("aria-pressed") === "true");
+  const placeThumb = (b, instant) => {
+    if (instant) thumb.style.transition = "none";
+    thumb.style.width = b.offsetWidth + "px"; thumb.style.transform = `translateX(${b.offsetLeft}px)`;
+    if (instant) { thumb.offsetWidth; thumb.style.transition = ""; }
+  };
+  swBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.style === STYLE)));
+  placeThumb(pressedBtn(), true);
+  document.fonts && document.fonts.ready.then(() => placeThumb(pressedBtn(), true));
+  addEventListener("resize", () => placeThumb(pressedBtn(), true));
+  const EASE_IO = "cubic-bezier(.76,0,.24,1)", EASE_OUT = "cubic-bezier(.16,1,.3,1)";
+  const anim = (el, kf, o) => el.animate(kf, Object.assign({ fill: "both" }, o));
+  const vLabel = $(".veil-label"), vSheet = $(".veil-sheet"), vSky = $(".veil-sky"), vPuffs = $$(".veil-clouds i");
+  const puffDir = p => p.dataset.d.split(",").map(Number);
+
+  // a gust of painted leaves, drawn as small SVGs, for the Professional page (which has no leaf engine)
+  const LEAF_COLS = [["#2f7a30", "#8cc63f"], ["#5d8f22", "#c3d94a"], ["#c99a16", "#f4d35e"], ["#d2601f", "#f59e42"], ["#b5321c", "#ec6a3c"], ["#8a5a1c", "#d39a3a"]];
+  const LEAF_D = [
+    "M0-22C11-14 12 5 0 22-12 5-11-14 0-22Z",
+    "M0-21 3.6-10 13-14.5 9.6-3.6 20-1 9.2 4.6 12.6 15 2.4 10 0 22-2.4 10-12.6 15-9.2 4.6-20-1-9.6-3.6-13-14.5-3.6-10Z",
+    "M0-24C6-18 9-6 6 6 4 14 1 19 0 23-1 19-4 14-6 6-9-6-6-18 0-24Z"
+  ];
+  let gustBox = null, leafN = 0;
+  const leafSvg = size => {
+    const [c0, c1] = LEAF_COLS[(Math.random() * LEAF_COLS.length) | 0], d = LEAF_D[(Math.random() * LEAF_D.length) | 0], id = "lg" + leafN++;
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    el.setAttribute("viewBox", "-26 -26 52 52"); el.setAttribute("width", size); el.setAttribute("height", size);
+    el.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>` +
+      `<path d="${d}" fill="rgb(20 30 60 / .16)" transform="translate(3 5)"/><path d="${d}" fill="url(#${id})"/>` +
+      `<path d="M0 21V-18" stroke="rgb(255 255 255 / .55)" stroke-width="1.3" stroke-linecap="round" fill="none"/>`;
+    gustBox.append(el); return el;
+  };
+  function leafGust(n, mode, from) {
+    if (STILL) return;
+    if (!gustBox) { gustBox = document.createElement("div"); gustBox.className = "gust"; gustBox.setAttribute("aria-hidden", "true"); document.body.append(gustBox); }
+    const W = innerWidth, H = innerHeight, rr = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < n; i++) {
+      const s = mode === "drop" ? rr(14, 22) : rr(28, 58), el = leafSvg(s), kf = [];
+      let dur, delay;
+      if (mode === "drop") {
+        const x0 = from.left + from.width * rr(0.3, 0.9) - s / 2, y0 = from.top + from.height * 0.5 - s / 2, fall = rr(110, 220), sway = rr(18, 36), r0 = rr(-40, 40), spin = rr(-260, 260);
+        for (let k = 0; k <= 8; k++) { const u = k / 8; kf.push({ transform: `translate3d(${x0 + Math.sin(u * 7 + i) * sway * u}px,${y0 + fall * u * u * 0.6 + fall * u * 0.4}px,0) rotate(${r0 + spin * u}deg) rotateY(${u * 540}deg) scale(${Math.min(1, u * 5)})`, opacity: u > 0.7 ? (1 - u) / 0.3 : 1 }); }
+        dur = rr(1500, 2200); delay = i * rr(60, 140);
+      } else {
+        const y0 = rr(-0.1, 1.0) * H, dy = rr(-0.25, 0.2) * H, amp = rr(30, 90), r0 = rr(0, 360), spin = rr(300, 900) * (Math.random() < 0.5 ? -1 : 1), flip = rr(360, 1080);
+        for (let k = 0; k <= 10; k++) { const u = k / 10; kf.push({ transform: `translate3d(${-0.12 * W + u * 1.26 * W}px,${y0 + dy * u + Math.sin(u * 9 + i) * amp}px,0) rotate(${r0 + spin * u}deg) rotateY(${flip * u}deg) rotateX(${u * 220}deg)` }); }
+        dur = rr(1100, 1800); delay = i * 32 + rr(0, 160);
+      }
+      el.animate(kf, { duration: dur, delay, easing: mode === "drop" ? "linear" : "cubic-bezier(.35,.05,.45,1)", fill: "both" }).finished.then(() => el.remove(), () => el.remove());
+    }
   }
-  modeBtn.addEventListener("click", toggleMode);
+
+  function veilOut(to) {
+    root.classList.add("veil-on", to === "pro" ? "veil-pro" : "veil-deco");
+    if (to === "pro") {
+      hooks.gust && hooks.gust(2600, -1500);
+      anim(vSheet, [{ transform: "translate3d(0,102%,0)" }, { transform: "translate3d(0,0,0)" }], { duration: 950, easing: EASE_IO });
+      anim(vLabel, [{ opacity: 0, transform: "translate(-50%,-20%)" }, { opacity: 1, transform: "translate(-50%,-50%)" }], { duration: 700, delay: 520, easing: EASE_OUT });
+      return wait(1250);
+    }
+    anim(vSky, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 260, easing: "ease-in-out" });
+    vPuffs.forEach((p, i) => { const [dx, dy] = puffDir(p); anim(p, [{ opacity: 0, transform: `translate3d(${dx * 60}vmax,${dy * 60}vmax,0) scale(${dx || dy ? 0.85 : 0.3})` }, { opacity: 1, transform: "none" }], { duration: 1150, delay: 60 + i * 45, easing: EASE_OUT }); });
+    leafGust(innerWidth < 700 ? 16 : 30, "across");
+    anim(vLabel, [{ opacity: 0, transform: "translate(-50%,-50%) scale(.9)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1)" }], { duration: 800, delay: 650, easing: EASE_OUT });
+    return wait(1500);
+  }
+
+  let switching = false;
+  function switchTo(to) {
+    if (switching || to === STYLE) return;
+    switching = true;
+    const b = swBtns.find(x => x.dataset.style === to);
+    swBtns.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    placeThumb(b); nudge && nudge.classList.remove("on");
+    let kept = false;
+    try {
+      localStorage.setItem("dr-mode", to === "pro" ? "plain" : "live");
+      kept = localStorage.getItem("dr-mode") === (to === "pro" ? "plain" : "live");
+      sessionStorage.setItem("dr-intro", "1");
+    } catch {}
+    try { window.name = "dr-veil:" + JSON.stringify({ to, t: Date.now() }); } catch {}
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    // where storage is blocked, the choice rides along in the address instead
+    const go = () => { history.replaceState(null, "", location.pathname + location.search + (kept ? "" : to === "pro" ? "#professional" : "#decorated")); location.reload(); };
+    if (STILL) return go();
+    wait(220).then(() => veilOut(to)).then(() => { lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0); go(); });
+  }
+  swBtns.forEach(b => b.addEventListener("click", () => switchTo(b.dataset.style)));
+
+  // the curtain is down on arrival: lift it once the page underneath is painted and settled
+  if (VEIL_IN) {
+    root.dataset.veil = "run";
+    if (lenis) lenis.stop();
+    scrollTo(0, 0);
+    const lift = async () => {
+      await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(1200)]);
+      await wait(PLAIN ? 120 : 260);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const done = [];
+      if (PLAIN) {
+        anim(vLabel, [{ opacity: 1, transform: "translate(-50%,-50%)" }, { opacity: 0, transform: "translate(-50%,-80%)" }], { duration: 420, easing: "cubic-bezier(.5,0,.75,0)" });
+        done.push(anim(vSheet, [{ transform: "translate3d(0,0,0)" }, { transform: "translate3d(0,-102%,0)" }], { duration: 1000, delay: 160, easing: EASE_IO }).finished);
+        wait(520).then(veilOpen);
+      } else {
+        anim(vLabel, [{ opacity: 1, transform: "translate(-50%,-50%) scale(1)" }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.12)" }], { duration: 520, easing: "cubic-bezier(.5,0,.75,0)" });
+        vPuffs.forEach((p, i) => { const [dx, dy] = puffDir(p); done.push(anim(p, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translate3d(${dx * 70}vmax,${dy * 70}vmax,0) scale(${dx || dy ? 1.25 : 2.4})` }], { duration: 1500, delay: 120 + (i % 4) * 40, easing: "cubic-bezier(.55,0,.2,1)" }).finished); });
+        done.push(anim(vSky, [{ opacity: 1 }, { opacity: 0 }], { duration: 1100, delay: 260, easing: "ease-in-out" }).finished);
+        wait(260).then(() => { hooks.burst && hooks.burst(); veilOpen(); });
+      }
+      await Promise.all(done);
+      root.classList.remove("veil-on", "veil-pro", "veil-deco");
+      [vLabel, vSheet, vSky, ...vPuffs].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+      if (lenis) lenis.start();
+    };
+    lift();
+  }
+
+  // Professional: the Decorated button keeps inviting a click, with a note and a leaf now and then
+  if (PLAIN && !STILL) {
+    const deco = $(".ss-deco");
+    let hovered = false;
+    const showNudge = on => nudge && nudge.classList.toggle("on", on && !hovered && !switching);
+    veilOpening.then(() => wait(1400)).then(() => {
+      showNudge(true);
+      setInterval(() => { showNudge(false); setTimeout(() => showNudge(true), 9000); }, 18000);
+    });
+    deco.addEventListener("pointerenter", () => { hovered = true; showNudge(false); leafGust(4, "drop", deco.getBoundingClientRect()); });
+    setInterval(() => { if (!document.hidden && !switching && scrollY < innerHeight * 3) leafGust(1, "drop", deco.getBoundingClientRect()); }, 4200);
+  }
+
+  // Professional: sections rise in as they come into view
+  if (PLAIN && !STILL && "IntersectionObserver" in window) {
+    root.classList.add("pro-anim");
+    const revs = [];
+    const mark = (els, step = 1) => els.forEach((el, i) => { if (!el) return; el.classList.add("pro-rev"); el.style.setProperty("--i", (i * step) % 6); revs.push(el); });
+    mark([$(".name"), $(".lede"), $(".pro-cta"), $(".glance")]);
+    mark([$(".p-intro .sec-head"), $(".p-intro .legend"), $(".p-intro .more")]);
+    mark($$(".p-card .panel-in"));
+    mark([$(".stack .panel-in"), $(".how .panel-in"), $(".contact .panel-in")], 0);
+    mark($$(".stack .tbl")); mark($$(".how .log li"));
+    // the at-a-glance numbers count up once the card is in view
+    const countUp = el => {
+      const n = +el.dataset.count, t0 = performance.now(), d = 900;
+      const step = t => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      el.textContent = "0"; requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target; el.classList.add("in"); io.unobserve(el);
+      // once it has landed, hand the element back to its own hover transitions
+      setTimeout(() => el.classList.remove("pro-rev", "in"), 1200 + (+el.style.getPropertyValue("--i") || 0) * 80);
+      if (en.target.matches(".glance")) $$("[data-count]", en.target).forEach((el, i) => setTimeout(() => countUp(el), 250 + i * 120));
+    }), { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
+    veilOpening.then(() => revs.forEach(el => io.observe(el)));
+  }
 
   /* ================= header, nav, smooth anchors ================= */
   const top = $(".top");
@@ -305,7 +457,7 @@
     ["GET /stack", "request", req("GET /stack")],
     ["GET /projects", "request", req("GET /projects")],
     ["POST /hello", "request", req("POST /hello")],
-    [PLAIN ? "Switch to live mode" : "Read as plain text", "view", toggleMode],
+    [PLAIN ? "Switch to the decorated portfolio" : "Switch to the professional portfolio", "view", () => switchTo(PLAIN ? "deco" : "pro")],
     ["Copy GitHub link", "action", async () => { try { await navigator.clipboard.writeText(GH); } catch {} }],
     ["Open GitHub profile", "link", () => { const a = document.createElement("a"); a.href = GH; a.rel = "noopener"; a.target = "_blank"; a.click(); }]
   ];
@@ -341,7 +493,7 @@
     run("GET /deepak");
   } else {
     G.registerPlugin(ST);
-    lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 1 });
+    lenis = new Lenis({ lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
     lenis.on("scroll", ST.update);
     G.ticker.add(t => lenis.raf(t * 1000));
     G.ticker.lagSmoothing(0);
@@ -371,7 +523,7 @@
         .to(stage, { y: 0, opacity: 1, duration: 1.3, ease: "expo.out" }, 0.35)
         .add(() => run("GET /deepak"), 1.0);
     };
-    if (seen) { intro.remove(); revealHero(); }
+    if (seen || VEIL_IN) { intro.remove(); if (VEIL_IN) { lenis.stop(); veilOpening.then(revealHero); } else revealHero(); }
     else {
       lenis.stop();
       const path = "/deepak", ip = $("#intro-path"), is = $("#intro-status");
@@ -465,7 +617,7 @@
     /* --- magnetic buttons --- */
     // each one is a small mass on a spring: pulled toward the pointer, it overshoots and wobbles home
     const springs = new Set();
-    $$(".mag, .send, .mode").forEach(el => {
+    $$(".mag, .send").forEach(el => {
       const s = { el, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, sx: G.quickSetter(el, "x", "px"), sy: G.quickSetter(el, "y", "px") };
       el.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = el.getBoundingClientRect(); s.tx = (e.clientX - r.left - r.width / 2 + s.x) * 0.25; s.ty = (e.clientY - r.top - r.height / 2 + s.y) * 0.35; springs.add(s); });
       el.addEventListener("pointerleave", () => { s.tx = s.ty = 0; springs.add(s); });
@@ -1249,10 +1401,23 @@ void main(){
       }
     });
 
+    // the style switch borrows the wind: a gust that blows every leaf away, and a burst of leaves out of the parting clouds
+    const kick = { x: 0, y: 0 };
+    hooks.gust = (x, y) => { kick.x = x; kick.y = y; };
+    hooks.burst = () => {
+      const W = innerWidth, H = innerHeight;
+      for (let i = 0; i < 20; i++) {
+        const a = Math.random() * 6.283, r = 0.05 + Math.random() * 0.22;
+        Leaves.burst(W * (0.5 + Math.cos(a) * r), H * (0.5 + Math.sin(a) * r * 0.8), Math.cos(a) * (320 + Math.random() * 700), Math.sin(a) * (220 + Math.random() * 480) - 160);
+      }
+      kick.x = 700; kick.y = -350;
+    };
+
     // every scroll is a gust: sideways inside the track, upward everywhere else
     G.ticker.add((t, dt) => {
       const v = lenis.velocity || 0, inTrack = hzOn && hTween && hTween.scrollTrigger.isActive;
-      Leaves.step(Math.min(dt, 50) / 1000, inTrack ? -v * 58 : Math.sin(t * 1.7) * Math.abs(v) * 9, inTrack ? -Math.abs(v) * 6 : -v * 46, stickSt);
+      const dk = Math.exp(-Math.min(dt, 50) / 650); kick.x *= dk; kick.y *= dk;
+      Leaves.step(Math.min(dt, 50) / 1000, (inTrack ? -v * 58 : Math.sin(t * 1.7) * Math.abs(v) * 9) + kick.x, (inTrack ? -Math.abs(v) * 6 : -v * 46) + kick.y, stickSt);
       Leaves.draw();
     });
 
