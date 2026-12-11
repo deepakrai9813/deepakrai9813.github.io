@@ -1,735 +1,403 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#07080a" />
-    <title>Deepak Rai — Full-stack &amp; AI developer</title>
-    <meta
-      name="description"
-      content="Deepak Rai’s developer portfolio. Explore AI study tools, resilient APIs, and full-stack web applications through interactive project studies."
-    />
-    <link rel="icon" type="image/svg+xml" href="./assets/mark.svg" />
-    <link
-      rel="preload"
-      as="font"
-      href="./assets/geist-var.woff2"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      as="font"
-      href="./assets/archivo-var.woff2"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="preload" as="style" href="./style.css" />
-    <!-- script.js loads GSAP + ScrollTrigger from assets/vendor only where the cinematic
-         scene runs (desktop, motion allowed). Without them it drives the same timeline natively. -->
-    <script src="./script.js"></script>
-    <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="./journey.css" />
-    <script src="./journey.js" defer></script>
-    <link rel="stylesheet" href="./flair.css" />
-    <script src="./flair.js" defer></script>
-    <!-- React Bits components (reactbits.dev), ported to plain JS: Click Spark, Shiny Text, Spotlight Card -->
-    <link rel="stylesheet" href="./react-bits.css" />
-    <script src="./react-bits.js" defer></script>
-    <!-- Night components, drawn for this site: Sky Signal, Bat Swarm, Scan Mode, Grapple Line -->
-    <link rel="stylesheet" href="./night.css" />
-    <script src="./night.js" defer></script>
-    <noscript><style>.scan-toggle { display: none !important; }</style></noscript>
-  </head>
-  <body id="top">
-    <a class="skip" href="#main">Skip to content</a>
-    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
-      <symbol id="code" viewBox="0 0 24 24">
-        <path d="m7.5 6-6 6 6 6m9-12 6 6-6 6M14.5 3l-5 18" />
-      </symbol>
-      <symbol id="github" viewBox="0 0 24 24">
-        <path
-          fill="currentColor"
-          stroke="none"
-          d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.08c-3.09.68-3.74-1.31-3.74-1.31-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.24.93.1-.72.39-1.21.71-1.49-2.46-.28-5.05-1.23-5.05-5.49 0-1.21.43-2.2 1.14-2.97-.12-.28-.5-1.41.11-2.93 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.52.23 2.65.11 2.93.71.77 1.14 1.76 1.14 2.97 0 4.27-2.59 5.2-5.07 5.48.4.35.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"
-        />
-      </symbol>
-      <symbol id="layers" viewBox="0 0 24 24">
-        <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
-      </symbol>
-      <symbol id="branch" viewBox="0 0 24 24">
-        <circle cx="6" cy="5" r="2.5" />
-        <circle cx="6" cy="19" r="2.5" />
-        <circle cx="18" cy="6" r="2.5" />
-        <path d="M6 8v8m12-7q0 6-10 6" />
-      </symbol>
-      <symbol id="cpu" viewBox="0 0 24 24">
-        <rect x="5" y="5" width="14" height="14" rx="2" />
-        <path
-          d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"
-        />
-      </symbol>
-      <symbol id="scan" viewBox="0 0 24 24">
-        <path
-          d="M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8m8 0h3.5A1.5 1.5 0 0 1 21 4.5V8m0 8v3.5a1.5 1.5 0 0 1-1.5 1.5H16m-8 0H4.5A1.5 1.5 0 0 1 3 19.5V16"
-        />
-        <path d="M6.5 12q5.5-5.5 11 0-5.5 5.5-11 0z" />
-        <circle cx="12" cy="12" r="1.6" />
-      </symbol>
-      <symbol id="book" viewBox="0 0 24 24">
-        <path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 5v15" />
-      </symbol>
-    </svg>
-    <header class="wrap header">
-      <div class="page-progress" aria-hidden="true"></div>
-      <a class="brand" href="#top" aria-label="Deepak Rai, back to top"
-        ><img src="./assets/mark.svg" width="40" height="40" alt="" /><span
-          >Deepak Rai</span
-        ></a
-      >
-      <nav aria-label="Primary">
-        <a href="#work">Work</a><a href="#notes">Notes</a
-        ><a href="#stack">Stack</a><a href="#about">About</a>
-      </nav>
-      <button
-        class="scan-toggle"
-        type="button"
-        aria-pressed="false"
-        aria-label="Scan mode"
-        title="Scan mode: show where every link goes"
-      >
-        <svg class="icon" aria-hidden="true"><use href="#scan" /></svg>Scan
-      </button>
-      <a class="profile" href="https://github.com/deepakrai9813"
-        ><svg class="icon" aria-hidden="true"><use href="#github" /></svg
-        >GitHub</a
-      >
-    </header>
-    <main id="main">
-      <section class="hero wrap" aria-labelledby="title">
-        <div class="scene">
-          <div class="hero-copy">
-            <p class="eyebrow identity">
-              Deepak Rai <i>/</i> Developer portfolio
-            </p>
-            <h1 id="title">Full-stack.<br /><em>Applied AI.</em></h1>
-            <p class="intro">
-              I build software from the interface to the API. My projects turn
-              PDFs into study tools, route traffic around slow services, and
-              bring bookstores online.
-            </p>
-            <div class="hero-actions">
-              <a class="primary" href="#work"
-                ><svg class="icon" aria-hidden="true">
-                  <use href="#layers" /></svg
-                >Explore my work</a
-              ><a href="#notes" class="note-shortcut">Read the notes</a>
-            </div>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Deepak Rai · Full-stack developer</title>
+<meta name="claude:search" content="A one-page portfolio for a full-stack developer, built like a live HTTP request. Visitors type a route into a lit request console and watch a glowing packet travel from browser to API to database to server, then read the JSON response. Smooth scrolling drives a 3D console, glyph-decoding headings, a sideways-scrolling track where each project card materializes out of drifting smoke, live mock interfaces, a velocity marquee and a stack drawn as database tables; a plain-text mode reads like a README.">
+<meta name="description" content="Deepak Rai builds web apps end to end: the interface, the API behind it, the data it stores and the server it ships to.">
+<meta property="og:title" content="Deepak Rai · Full-stack developer">
+<meta property="og:description" content="Send a request through the whole stack. Case studies from BIAN AI, Project Sentinel, BookHaven and LeadFinder AI.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  (function (d) {
+    var r = d.documentElement, plain = false;
+    try { plain = localStorage.getItem("dr-mode") === "plain" || location.hash === "#plain"; } catch (e) {}
+    r.classList.add(plain ? "plain" : "js");
+    if (!plain && !matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("motion");
+    // never leave content hidden if scripts fail
+    setTimeout(function () { r.classList.add("ready"); }, 4000);
+  })(document);
+</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<!-- intro: the first request -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-in">
+    <p class="intro-req"><b>GET</b> deepak.rai<span id="intro-path"></span></p>
+    <p class="intro-status" id="intro-status">connecting…</p>
+    <div class="intro-bar"><i id="intro-fill"></i></div>
+  </div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<canvas class="smoke" id="smoke" aria-hidden="true"></canvas>
+<canvas class="fog" id="fog" aria-hidden="true"></canvas>
+<canvas class="leaves" id="leaves" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"><div class="stick"><svg viewBox="0 0 64 64" width="72" height="72" focusable="false">
+  <defs>
+    <linearGradient id="bark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d39a5a"/><stop offset=".45" stop-color="#93592a"/><stop offset="1" stop-color="#5a3314"/></linearGradient>
+    <linearGradient id="sleaf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f8a3c"/><stop offset="1" stop-color="#b8ec4a"/></linearGradient>
+  </defs>
+  <path d="M30.5 27.5 Q34 21 40.5 18.5" fill="none" stroke="#7a4a1f" stroke-width="2.2" stroke-linecap="round"/>
+  <g class="s-leaf"><path d="M40 18.8 C42.5 11.5 50 8.2 56.5 7.2 C54.5 14 48.5 19.2 40 18.8 Z" fill="url(#sleaf)"/><path d="M40.6 18.4 L55 8.2" stroke="rgb(255 255 255 / .55)" stroke-width=".8" fill="none"/></g>
+  <path d="M3 3 L21.1 16.9 Q30 26 39.7 35.3 L59.3 56.7 Q60.6 60.2 54.7 61.3 L36.3 38.7 Q28 30 18.9 19.1 Z" fill="url(#bark)"/>
+  <path d="M5 4.2 L21.6 16.6 Q30.5 25.4 40 34.6 L58.4 55.6" fill="none" stroke="#f0c48d" stroke-width=".9" stroke-linecap="round" opacity=".75"/>
+  <ellipse cx="27.5" cy="25.8" rx="1.5" ry=".9" transform="rotate(45 27.5 25.8)" fill="#4a2a10" opacity=".7"/>
+  <ellipse cx="47" cy="46.6" rx="2" ry="1.1" transform="rotate(45 47 46.6)" fill="#4a2a10" opacity=".6"/>
+  <circle cx="3.4" cy="3.4" r="1.1" fill="#f6dbb2"/>
+</svg></div></div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Deepak Rai, back to top"><span class="brand-mark" aria-hidden="true">{dr}</span><span data-hover>Deepak Rai</span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#work" data-hover>Work</a>
+    <a href="#stack" data-hover>Stack</a>
+    <a href="#how" data-hover>How I work</a>
+    <a href="#contact" data-hover>Contact</a>
+  </nav>
+  <div class="top-actions">
+    <button class="kbtn" id="palette-open" type="button" aria-haspopup="dialog" title="Command menu"><span class="kbd">Ctrl K</span><span class="sr">Open command menu</span></button>
+    <button class="mode" id="mode" type="button" aria-pressed="false">Read as plain text</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="h-grid" aria-hidden="true"></div>
+    <div class="h-grid lit" aria-hidden="true"></div>
+    <div class="h-light" aria-hidden="true"></div>
+    <div class="h-dim" aria-hidden="true"></div>
+
+    <div class="hero-in">
+      <div class="hero-head">
+        <h1 id="hero-title" class="name"><span class="name-txt" data-glyph>Deepak Rai</span></h1>
+        <p class="lede" data-words>Full-stack developer. I build the whole request: the screen you tap, the API it calls, the data it lands in, and the server it ships from.</p>
+      </div>
+
+      <div class="stage">
+        <div class="beam" aria-hidden="true"></div>
+        <div class="console" id="console" aria-label="Request console">
+          <form class="urlbar" id="req-form" autocomplete="off">
+            <label class="sr" for="req-method">Method</label>
+            <select id="req-method" class="method">
+              <option>GET</option><option>POST</option><option>DELETE</option><option>BREW</option>
+            </select>
+            <span class="host" aria-hidden="true">deepak.rai</span>
+            <label class="sr" for="req-path">Path</label>
+            <input id="req-path" class="path" value="/deepak" spellcheck="false" aria-describedby="req-hint">
+            <button class="send" type="submit"><span data-hover>Send</span></button>
+          </form>
+          <div class="routes" id="req-hint">
+            <span>Try</span>
+            <button type="button" data-req="GET /deepak">GET /deepak</button>
+            <button type="button" data-req="GET /stack">GET /stack</button>
+            <button type="button" data-req="GET /projects">GET /projects</button>
+            <button type="button" data-req="POST /hello">POST /hello</button>
+            <button type="button" data-req="DELETE /bugs" class="egg">DELETE /bugs</button>
           </div>
-          <figure
-            class="module"
-            aria-label="The Compute Core, an exploded view of three engineering layers"
-          >
-            <div class="dot-field" aria-hidden="true"></div>
-            <div class="searchlight" aria-hidden="true">
-              <i></i
-              ><b
-                ><svg class="sky-signal" viewBox="-120 -80 240 160">
-                  <defs>
-                    <radialGradient id="sky-glow">
-                      <stop offset="0" stop-color="#f2c230" stop-opacity=".5" />
-                      <stop offset=".55" stop-color="#f2c230" stop-opacity=".22" />
-                      <stop offset="1" stop-color="#f2c230" stop-opacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <g class="cloud" fill="url(#sky-glow)">
-                    <ellipse rx="112" ry="70" />
-                    <ellipse cx="-48" cy="-14" rx="62" ry="40" />
-                    <ellipse cx="52" cy="10" rx="62" ry="42" />
-                  </g>
-                  <!-- an original bat in flight, cast as a shadow on the cloud -->
-                  <path
-                    d="M0 -10.5 L2.6 -10.6 L5.6 -17.5 L5 -8 L6 -4 Q21.26 -14.63 36.53 -17.26 Q60.78 -10.85 85.04 1.56 Q60.12 0.24 64.12 20.39 Q47.16 7.19 43.23 23.97 Q34.69 6.68 23.92 18.74 Q12.88 9.57 7.75 12.03 Q5 17 3 20 L0 23.5 L-3 20 Q-5 17 -9.18 11.79 Q-14.97 7.62 -28.46 13.39 Q-34.64 -3.01 -48.81 10.3 Q-46.43 -7.84 -66.49 -2.16 Q-55.5 -19.44 -78.06 -27.15 Q-53.09 -30.2 -28.13 -27.25 Q-17.06 -19.63 -6 -4 L-5 -8 L-5.6 -17.5 L-2.6 -10.6 Z"
-                    transform="rotate(-7) scale(1.06)"
-                    fill="#07080a"
-                    fill-opacity=".86"
-                  /></svg
-              ></b>
-            </div>
-            <div class="camera">
-              <svg
-                class="draft"
-                viewBox="-210 -210 420 420"
-                fill="none"
-                aria-hidden="true"
-              >
-                <g class="datum">
-                  <circle r="175" stroke-dasharray=".7 5" />
-                  <path
-                    d="M-192-162h12m-6-6v12m360-6h12m-6-6v12M-192 162h12m-6-6v12m360-6h12m-6-6v12"
-                  />
-                </g>
-                <g class="axes">
-                  <path
-                    d="M-186-46 0-152l186 106M-186 50 0 156l186-106M-198 0 0 111 198 0M-148-121l295 169m-295 0 295-169"
-                  />
-                </g>
-              </svg>
-              <!-- the index arc turns on its own layer, so the dial never repaints while scrolling -->
-              <svg
-                class="draft draft-arc"
-                viewBox="-210 -210 420 420"
-                fill="none"
-                aria-hidden="true"
-              >
-                <g class="index-arc">
-                  <path
-                    d="M0-175a175 175 0 0 1 134 62m-268 225a175 175 0 0 0 134 63"
-                  />
-                  <circle cx="0" cy="-175" r="2.6" />
-                </g>
-              </svg>
-              <div class="chip-tilt">
-                <div class="hardware" aria-hidden="true">
-                  <img
-                    class="plate base"
-                    src="./assets/core-base-signal.webp"
-                    srcset="
-                      ./assets/core-base-signal-540.webp 540w,
-                      ./assets/core-base-signal.webp     900w
-                    "
-                    sizes="(max-width: 650px) min(78vw, 278px), (max-width: 959px) 44vw, min(40vw, 53vh, 560px)"
-                    width="900"
-                    height="900"
-                    alt=""
-                  />
-                  <svg class="core-links gap-low" viewBox="0 0 900 900" aria-hidden="true" focusable="false"><g class="link-guides"><path /><path /></g><g class="link-traces"><path /><path /><path /><path /></g><g class="link-pulses"><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /></g></svg>
-                  <img
-                    class="plate wafer"
-                    src="./assets/core-wafer-signal.webp"
-                    srcset="
-                      ./assets/core-wafer-signal-540.webp 540w,
-                      ./assets/core-wafer-signal.webp     900w
-                    "
-                    sizes="(max-width: 650px) min(78vw, 278px), (max-width: 959px) 44vw, min(40vw, 53vh, 560px)"
-                    width="900"
-                    height="900"
-                    alt=""
-                  />
-                  <svg class="core-links gap-high" viewBox="0 0 900 900" aria-hidden="true" focusable="false"><g class="link-guides"><path /><path /></g><g class="link-traces"><path /><path /><path /><path /></g><g class="link-pulses"><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /><path pathLength="1" /></g></svg>
-                  <img
-                    class="plate cap"
-                    src="./assets/core-cap-signal.webp"
-                    srcset="
-                      ./assets/core-cap-signal-540.webp 540w,
-                      ./assets/core-cap-signal.webp     900w
-                    "
-                    sizes="(max-width: 650px) min(78vw, 278px), (max-width: 959px) 44vw, min(40vw, 53vh, 560px)"
-                    fetchpriority="high"
-                    width="900"
-                    height="900"
-                    alt=""
-                  />
-                </div>
-              </div>
-            </div>
-            <figcaption>
-              <span class="ready-dot"></span> System ready
-            </figcaption>
-          </figure>
-          <div class="phase-copy activation">
-            <p class="eyebrow">01 / Core activation</p>
-            <p>Every experience begins with a system.</p>
-          </div>
-          <div class="phase-copy integration">
-            <p class="eyebrow">System integrated</p>
-            <p>From interface to infrastructure.</p>
-          </div>
-          <svg class="wiring" aria-hidden="true">
-            <g class="guides">
-              <path />
-              <path />
-            </g>
-            <g class="signal">
-              <path pathLength="1" />
-              <path pathLength="1" />
-            </g>
-            <g class="leaders">
-              <path pathLength="1" />
-              <path pathLength="1" />
-              <path pathLength="1" />
-              <circle r="3" />
-              <circle r="3" />
-              <circle r="3" />
-            </g>
-            <path class="output-trace" pathLength="1" />
-          </svg>
-          <div
-            class="annotations"
-            role="group"
-            aria-label="Compute core engineering layers"
-          >
-            <div class="annotation" data-layer="cap">
-              <button type="button" disabled>
-                <span>01 / Interface</span><b>React · TypeScript · Vite</b>
-              </button>
-              <p>Building intuitive digital experiences.</p>
-              <small>Components give each interaction a consistent home.</small>
-            </div>
-            <div class="annotation" data-layer="wafer">
-              <button type="button" disabled>
-                <span>02 / Intelligence</span
-                ><b>Groq API · Document Context · Streaming</b>
-              </button>
-              <p>Turning information into useful interactions.</p>
-              <small>Document excerpts ground the tutor’s answers.</small>
-            </div>
-            <div class="annotation" data-layer="base">
-              <button type="button" disabled>
-                <span>03 / Systems</span
-                ><b>Node.js · Express · Go · WebSockets</b>
-              </button>
-              <p>Engineering the services underneath.</p>
-              <small
-                >APIs route requests and stream updates to the client.</small
-              >
-            </div>
-          </div>
-          <div
-            class="scene-rail"
-            role="group"
-            aria-label="Compute Core scroll chapters"
-          >
-            <span class="rail-title"><i></i>Compute Core</span>
-            <div class="chapter-stops">
-              <button
-                type="button"
-                data-seek="0"
-                data-name="standby"
-                aria-label="Jump to standby"
-              >
-                <i></i><span>Standby</span></button
-              ><button
-                type="button"
-                data-seek="0.255"
-                data-name="activation"
-                aria-label="Jump to activation"
-              >
-                <i></i><span>Activation</span></button
-              ><button
-                type="button"
-                data-seek="0.51"
-                data-name="explode"
-                aria-label="Jump to exploded view"
-              >
-                <i></i><span>Exploded view</span></button
-              ><button
-                type="button"
-                data-seek="0.715"
-                data-name="architecture"
-                aria-label="Jump to architecture"
-              >
-                <i></i><span>Architecture</span></button
-              ><button
-                type="button"
-                data-seek="0.875"
-                data-name="reassemble"
-                aria-label="Jump to integration"
-              >
-                <i></i><span>Integration</span></button
-              ><button
-                type="button"
-                data-seek="0.96"
-                data-name="transition"
-                aria-label="Jump to selected work"
-              >
-                <i></i><span>Selected work</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="work" class="section wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow"><span class="dash"></span> Project index</p>
-            <h2 class="work-heading">
-              <span>Selected work<em>.</em></span>
-            </h2>
-          </div>
-          <a
-            class="textlink"
-            href="https://github.com/deepakrai9813?tab=repositories"
-            ><svg class="icon" aria-hidden="true"><use href="#github" /></svg
-            >All repositories</a
-          >
-        </div>
-        <article class="feature project" id="bian">
-          <div class="study-visual">
-            <div class="document-flow" aria-hidden="true">
-              <span>PDF</span><i></i><span>Context</span><i></i
-              ><span>Study deck</span>
-            </div>
-            <div class="orbit orbit-a"></div>
-            <div class="orbit orbit-b"></div>
-            <div class="flash-card">
-              <div class="flash-top">
-                <span class="study-sign">✳</span><span>BIAN / Study deck</span>
-              </div>
-              <div class="flash-content" aria-live="polite">
-                <small id="card-side">Sample question</small
-                ><strong id="card-text">What gives an AI tutor context?</strong>
-              </div>
-              <button id="flip" hidden type="button"><span class="btn-label">Reveal answer</span></button>
-            </div>
-          </div>
-          <div class="project-body">
-            <p class="category">Applied AI</p>
-            <h3>BIAN AI</h3>
-            <p>
-              A study assistant that turns a PDF into a conversation. Ask
-              questions about a passage, then test what stuck with quizzes and
-              flashcards.
-            </p>
-            <ul class="tags" aria-label="Project technologies">
-              <li>React</li>
-              <li>Express</li>
-              <li>Groq</li>
-            </ul>
-            <div class="project-links">
-              <a
-                class="source"
-                href="https://github.com/deepakrai9813/AI_PROJECT"
-                ><svg class="icon" aria-hidden="true"><use href="#code" /></svg
-                >View source</a
-              ><a href="#note-stream">Engineering note</a>
-            </div>
-          </div>
-        </article>
-        <div class="project-grid">
-          <article class="project" id="sentinel">
-            <div
-              class="sentinel-visual"
-              data-state="healthy"
-              role="group"
-              aria-label="Illustration of the gateway routing traffic"
-            >
-              <span class="breaker" aria-hidden="true"><i></i><span>Circuit closed</span></span>
-              <div class="diagram">
-                <div class="gateway">
-                  <svg class="icon" aria-hidden="true">
-                    <use href="#branch" /></svg
-                  >Gateway
-                </div>
-                <svg
-                  class="routes"
-                  viewBox="0 0 200 42"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    id="primary-path"
-                    d="M100 0v10q0 5-5 5H38q-5 0-5 5v22"
-                  />
-                  <path id="backup-path" d="M100 0v10q0 5 5 5h57q5 0 5 5v22" />
-                  <use href="#primary-path" class="packet primary-packet" />
-                  <use href="#primary-path" class="packet primary-packet late" />
-                  <use href="#backup-path" class="packet backup-packet" />
-                  <use href="#backup-path" class="packet backup-packet late" />
-                </svg>
-                <div class="endpoints">
-                  <span class="ep-primary">Primary API<small>Healthy</small></span
-                  ><span class="ep-backup">Backup API<small>Standby</small></span>
-                </div>
-              </div>
-              <button type="button" id="route" aria-pressed="false" hidden>
-                <span class="btn-label">Simulate failover</span></button
-              ><span id="route-state" role="status"
-                >Primary healthy · Backup on standby</span
-              >
-            </div>
-            <div class="project-body">
-              <p class="category">Backend systems</p>
-              <h3>Project Sentinel</h3>
-              <p>
-                A Go gateway that detects slow services and reroutes requests. A
-                React dashboard shows the circuit breaker at work.
-              </p>
-              <ul class="tags">
-                <li>Go</li>
-                <li>React</li>
-                <li>WebSockets</li>
-              </ul>
-              <div class="project-links">
-                <a
-                  class="source"
-                  href="https://github.com/deepakrai9813/project-sentinel"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="#code" /></svg
-                  >View source</a
-                ><a href="#note-recover">Engineering note</a>
-              </div>
-            </div>
-          </article>
-          <article class="project" id="bookhaven">
-            <div class="books-visual" aria-hidden="true">
-              <div class="book one">
-                <span>Collected essays</span><b>Form<br />&amp; Field</b>
-              </div>
-              <div class="book two">
-                <span>Studio editions</span><b>Book<br />Haven<span>.</span></b
-                ><i></i>
-              </div>
-              <div class="book three">
-                <span>Library series</span><b>On<br />Type</b>
-              </div>
-            </div>
-            <div class="project-body">
-              <p class="category">Full-stack commerce</p>
-              <h3>BookHaven</h3>
-              <p>
-                An online bookstore with a filterable catalog, a multi-step
-                checkout, and an admin portal for inventory and orders.
-              </p>
-              <ul class="tags">
-                <li>React</li>
-                <li>Node.js</li>
-                <li>Vite</li>
-              </ul>
-              <div class="project-links">
-                <a
-                  class="source"
-                  href="https://github.com/deepakrai9813/BookHaven"
-                  ><svg class="icon" aria-hidden="true">
-                    <use href="#code" /></svg
-                  >View source</a
-                ><a href="#note-order">Engineering note</a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-      <section class="ticker" aria-label="Technologies I work with">
-        <div class="ticker-row" data-dir="1">
-          <p>React<i>✳</i>TypeScript<i>✳</i>Vite<i>✳</i>Node.js<i>✳</i>Express<i>✳</i>Go<i>✳</i>WebSockets<i>✳</i>Groq API<i>✳</i></p>
-        </div>
-        <div class="ticker-row outline" data-dir="-1" aria-hidden="true">
-          <p>Streaming responses<i>/</i>Circuit breakers<i>/</i>Document context<i>/</i>Failover routing<i>/</i>Checkout flows<i>/</i></p>
-        </div>
-      </section>
-      <section class="notebook" id="notes" aria-labelledby="notes-title">
-        <div class="notebook-grid wrap">
-          <div class="notebook-spine">
-            <div class="notebook-title">
-              <p class="eyebrow">
-                <span class="dash"></span> From the repositories
-              </p>
-              <h2 id="notes-title">Engineering<br /><em>notes.</em></h2>
-            </div>
-            <figure class="source-reader" aria-hidden="true">
-              <figcaption>
-                <svg class="icon"><use href="#code" /></svg
-                ><span class="reader-file"></span>
-              </figcaption>
-              <div class="reader-content"></div>
-              <div class="reader-rule"><i></i></div>
-            </figure>
-          </div>
-          <div class="entries">
-            <article
-              id="note-stream"
-              class="entry"
-              data-file="src/lib/api.js"
-              data-line="60"
-            >
-              <p class="entry-meta"><span>BIAN AI</span> / Streaming</p>
-              <h3>Show the answer as it arrives.</h3>
-              <p>
-                A tutor’s answer can be several paragraphs long. BIAN reads the
-                response stream a chunk at a time. It holds on to incomplete
-                lines so a network chunk ending halfway through a message can be
-                joined to the next one.
-              </p>
-              <p>
-                Once a complete event contains text, the client adds it to the
-                reply and calls <code>onDelta</code>. Stop a request early and
-                the student can still read what has arrived.
-              </p>
-              <pre
-                class="excerpt"
-              ><code><span>const delta = json.choices?.[0]?.delta?.content;</span>
-<span>if (typeof delta === "string" &amp;&amp; delta) {</span>
-<span>  full += delta;</span>
-<span>  onDelta?.(delta);</span>
-<span>}</span></code></pre>
-              <a
-                class="code-ref"
-                href="https://github.com/deepakrai9813/AI_PROJECT/blob/00abeb939585e279f5474ae61731cb8735b08471/src/lib/api.js#L39-L65"
-                >Read the streaming client</a
-              >
-            </article>
-            <article
-              id="note-recover"
-              class="entry"
-              data-file="circuitbreaker.go"
-              data-line="30"
-            >
-              <p class="entry-meta"><span>Project Sentinel</span> / Recovery</p>
-              <h3>Give recovery a trial run.</h3>
-              <p>
-                Sending every request back to a recovering service can overwhelm
-                it again. Sentinel’s circuit breaker has a half-open state
-                between sending traffic to the backup and fully reopening the
-                primary route.
-              </p>
-              <p>
-                The default configuration waits five seconds before probing. It
-                allows one trial request at a time and looks for two successes
-                before closing the circuit.
-              </p>
-              <pre class="excerpt"><code><span>return Config{</span>
-<span>    FailureThreshold:    5,</span>
-<span>    SuccessThreshold:    2,</span>
-<span>    Timeout:             5 * time.Second,</span>
-<span>    MaxHalfOpenRequests: 1,</span>
-<span>}</span></code></pre>
-              <a
-                class="code-ref"
-                href="https://github.com/deepakrai9813/project-sentinel/blob/07c010685146aa83c661c34db414d44b0eb059cf/backend/internal/circuitbreaker/circuitbreaker.go#L29-L36"
-                >Read the circuit breaker</a
-              >
-            </article>
-            <article
-              id="note-order"
-              class="entry"
-              data-file="server/routes/orders.js"
-              data-line="42"
-            >
-              <p class="entry-meta"><span>BookHaven</span> / Checkout</p>
-              <h3>Price the order on the server.</h3>
-              <p>
-                A cart can sit open while the catalog changes. At checkout,
-                BookHaven looks up each book again and checks the requested
-                quantity against the available stock.
-              </p>
-              <p>
-                The order route calculates each line from the catalog price and
-                records the title, price, and quantity on the order. That gives
-                the receipt its own copy of the purchase details.
-              </p>
-              <pre
-                class="excerpt"
-              ><code><span>const itemTotal = book.price * item.quantity;</span>
-<span>subtotal += itemTotal;</span>
-<span> </span>
-<span>validatedItems.push({</span>
-<span>  bookId: book.id,</span>
-<span>  title: book.title,</span></code></pre>
-              <a
-                class="code-ref"
-                href="https://github.com/deepakrai9813/BookHaven/blob/860330d645e8fe286732a8c7154adedc084effb1/server/routes/orders.js#L25-L53"
-                >Read the order route</a
-              >
-            </article>
-          </div>
-        </div>
-      </section>
-      <section id="stack" class="section wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow"><span class="dash"></span> Toolkit</p>
-            <h2>Inside the stack<span>.</span></h2>
-          </div>
-          <div class="core-slot" data-pose="exploded" aria-hidden="true">
-            <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
-            <ol class="slot-layers">
-              <li data-layer="cap"><i></i>01 Interface</li>
-              <li data-layer="wafer"><i></i>02 Intelligence</li>
-              <li data-layer="base"><i></i>03 Systems</li>
+
+          <div class="trace">
+            <ol class="pipe" id="pipe" aria-label="Where the request goes">
+              <li class="stn" data-layer="client">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="40" rx="5" class="s-body"/><rect x="6" y="12" width="52" height="10" rx="5" class="s-edge"/><circle cx="13" cy="17" r="1.8" class="s-dot"/><circle cx="19" cy="17" r="1.8" class="s-dot"/><rect x="13" y="29" width="22" height="4" rx="2" class="s-line"/><rect x="13" y="37" width="34" height="4" rx="2" class="s-line"/></svg>
+                <b>Browser</b><span>React · Next.js</span><em data-ms>· ms</em>
+              </li>
+              <li class="stn" data-layer="api">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 54 19v26L32 58 10 45V19z" class="s-body"/><path d="M32 6 54 19 32 32 10 19z" class="s-edge"/><path d="M22 38h20M22 44h12" class="s-stroke"/></svg>
+                <b>API</b><span>Node · Express · Go</span><em data-ms>· ms</em>
+              </li>
+              <li class="stn" data-layer="data">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 14v36c0 4 9 8 20 8s20-4 20-8V14" class="s-body"/><ellipse cx="32" cy="14" rx="20" ry="7" class="s-edge"/><path d="M12 27c0 4 9 8 20 8s20-4 20-8M12 39c0 4 9 8 20 8s20-4 20-8" class="s-stroke"/></svg>
+                <b>Data</b><span>Prisma · auth · cache</span><em data-ms>· ms</em>
+              </li>
+              <li class="stn" data-layer="edge">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="8" width="44" height="14" rx="3" class="s-edge"/><rect x="10" y="25" width="44" height="14" rx="3" class="s-body"/><rect x="10" y="42" width="44" height="14" rx="3" class="s-body"/><circle cx="46" cy="15" r="2.2" class="s-led"/><circle cx="46" cy="32" r="2.2" class="s-led"/><circle cx="46" cy="49" r="2.2" class="s-led"/><path d="M17 15h16M17 32h16M17 49h16" class="s-stroke"/></svg>
+                <b>Server</b><span>Docker · CI · Pages</span><em data-ms>· ms</em>
+              </li>
+              <li class="wire" aria-hidden="true"><i class="wire-lit" id="wire-lit"></i><i class="packet" id="packet"></i></li>
             </ol>
+
+            <div class="resp" aria-live="polite">
+              <div class="resp-head"><span class="status" id="resp-status">200 OK</span><span class="time" id="resp-time">142 ms</span><button type="button" class="copy" id="resp-copy">Copy</button></div>
+<pre class="json" id="resp-body"><code>{
+  "name": "Deepak Rai",
+  "role": "Full-stack developer",
+  "github": "github.com/deepakrai9813"
+}</code></pre>
+            </div>
           </div>
         </div>
-        <div class="stack-grid">
-          <svg
-            class="stack-bus"
-            aria-hidden="true"
-            viewBox="0 0 600 14"
-            preserveAspectRatio="none"
-          >
-            <path d="M0 12h95l6-6h118l6 6h75m0 0h78l7-7h142l7 7h66" />
-          </svg>
-          <a href="#bookhaven" data-layer="cap"
-            ><svg class="icon" aria-hidden="true"><use href="#layers" /></svg>
-            <h3>Interface Engineering</h3>
-            <p>React, TypeScript, Vite</p>
-            <span>Explore BookHaven</span></a
-          >
-          <a href="#bian" data-layer="wafer"
-            ><svg class="icon" aria-hidden="true"><use href="#cpu" /></svg>
-            <h3>Applied Intelligence</h3>
-            <p>Groq API, document context, streaming responses</p>
-            <span>Explore BIAN AI</span></a
-          >
-          <a href="#sentinel" data-layer="base"
-            ><svg class="icon" aria-hidden="true"><use href="#branch" /></svg>
-            <h3>Backend Systems</h3>
-            <p>Node.js, Express, Go, WebSockets</p>
-            <span>Explore Project Sentinel</span></a
-          >
-        </div>
-      </section>
-      <section class="section about wrap" id="about">
-        <div>
-          <p class="eyebrow"><span class="dash"></span> About me</p>
-          <h2>Hi, I’m Deepak<span>.</span></h2>
-        </div>
-        <div>
-          <p>
-            I’m a full-stack developer exploring how AI can help people learn.
-            In BIAN, a student can bring a PDF, ask a question in their own
-            words, and use the same material to practice with flashcards.
-          </p>
-          <p>
-            My projects also take me into backend engineering, from routing
-            requests in Go to keeping a bookstore’s catalog and orders in sync.
-          </p>
-          <a class="textlink" href="https://github.com/deepakrai9813"
-            ><svg class="icon" aria-hidden="true"><use href="#github" /></svg
-            >Find me on GitHub</a
-          >
-        </div>
-      </section>
-      <section class="outro wrap" id="hello" aria-labelledby="outro-title">
-        <div class="outro-copy">
-        <p class="eyebrow"><span class="dash"></span> End of transmission</p>
-        <h2 id="outro-title" class="fill-text">
-          Have an idea that needs an interface, an API, and a little
-          intelligence? <em>Let’s build it together.</em>
-        </h2>
-        <a class="primary outro-cta" href="https://github.com/deepakrai9813"
-          ><svg class="icon" aria-hidden="true"><use href="#github" /></svg
-          >Say hi on GitHub</a
-        >
-        </div>
-        <div class="core-slot" data-pose="online" aria-hidden="true">
-          <div class="slot-hw"><img class="slot-plate base" src="./assets/core-base-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate wafer" src="./assets/core-wafer-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /><img class="slot-plate cap" src="./assets/core-cap-signal-540.webp" width="540" height="540" alt="" loading="lazy" decoding="async" /></div>
-          <p class="slot-caption"><span class="ready-dot"></span> System online</p>
-        </div>
-      </section>
-    </main>
-    <footer class="wrap">
-      <span class="colophon"
-        ><img src="./assets/mark.svg" alt="" width="27" height="27" />© Deepak
-        Rai</span
-      ><button
-        class="scan-toggle scan-toggle-foot"
-        type="button"
-        aria-pressed="false"
-        aria-label="Scan mode"
-      >
-        <svg class="icon" aria-hidden="true"><use href="#scan" /></svg>Scan
-      </button
-      ><a href="#top">Back to top</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- everything below slides over the hero -->
+  <div class="over">
+    <div class="marquee" aria-hidden="true">
+      <div class="mq-row" data-dir="-1"><div class="mq-track">
+        <span>React</span><span class="f">Node.js</span><span>TypeScript</span><span class="f">Go</span><span>Next.js</span><span class="f">Express</span><span>Prisma</span><span class="f">WebSockets</span>
+      </div></div>
+      <div class="mq-row" data-dir="1"><div class="mq-track">
+        <span class="f">Docker</span><span>GitHub Actions</span><span class="f">Groq</span><span>Llama 3.3</span><span class="f">pdf.js</span><span>Vite</span><span class="f">Tailwind</span><span>Vitest</span>
+      </div></div>
+    </div>
+
+    <!-- the sideways track: vertical scroll moves it left -->
+    <div class="hs" id="hs">
+      <div class="hs-track">
+        <section class="panel band p-intro" id="work" aria-labelledby="work-title">
+          <div class="panel-in">
+            <div class="sec-head">
+              <h2 id="work-title" data-glyph>Four projects, each built end to end</h2>
+              <p>Each one is a complete product: a frontend, an API, and a README that explains how it works. <span class="live-only">The bar on each card shows how much of the stack it touches.</span></p>
+            </div>
+            <div class="legend" aria-label="Bar colours">
+              <span><i class="k-ui"></i>Interface</span><span><i class="k-api"></i>API</span><span><i class="k-data"></i>Data</span><span><i class="k-ai"></i>AI</span><span><i class="k-ops"></i>Ops and tests</span>
+            </div>
+            <p class="hint" aria-hidden="true"><span>Keep scrolling. The work moves sideways</span><i></i></p>
+            <p class="more"><a href="https://github.com/deepakrai9813?tab=repositories" data-hover>All repositories on GitHub</a></p>
+          </div>
+        </section>
+        <section class="panel band p-card" aria-label="BIAN AI">
+          <div class="panel-in">
+            <!-- BIAN AI -->
+            <article class="card" style="--tint:var(--k-ai)" aria-labelledby="p1">
+              <div class="card-bar">
+                <span class="r-name"><b class="verb v-post">POST</b> /bian-ai/ask</span>
+                <span class="r-status">200</span>
+                <span class="r-type">Applied AI · 2026</span>
+                <span class="bar" aria-label="Interface 30%, API 25%, AI 35%, tests 10%"><i class="k-ui" style="--w:30"></i><i class="k-api" style="--w:25"></i><i class="k-ai" style="--w:35"></i><i class="k-ops" style="--w:10"></i></span>
+              </div>
+              <div class="card-body">
+                <div class="card-text">
+                  <h3 id="p1"><span class="p-name">BIAN AI</span> <span class="p-sub">A tutor that reads your PDF</span></h3>
+                  <dl>
+                    <div><dt>Problem</dt><dd>Generic chatbots answer from memory, not from the chapter a student is actually reading.</dd></div>
+                    <div><dt>Role</dt><dd>Design and full-stack build: React client, Express API, prompt flow.</dd></div>
+                    <div><dt>Outcome</dt><dd>Upload a PDF and the tutor answers from its text, streams replies as they arrive, and turns the same pages into a 5-question quiz and 8 flashcards.</dd></div>
+                  </dl>
+                  <ul class="chips"><li>React 19</li><li>Express 5</li><li>Groq</li><li>pdf.js</li><li>Vitest</li></ul>
+                  <p class="links"><a href="https://github.com/deepakrai9813/AI_PROJECT" data-hover>Source on GitHub</a><a href="https://github.com/deepakrai9813/AI_PROJECT/blob/00abeb939585e279f5474ae61731cb8735b08471/src/lib/api.js#L39-L65" data-hover>Read the streaming client</a></p>
+                </div>
+                <div class="viz v-bian" aria-hidden="true">
+                  <div class="pdf"><i></i><i></i><i class="hl"></i><i></i><i class="s"></i><i></i><i class="hl"></i><i class="s"></i><small>chapter-4.pdf</small></div>
+                  <div class="chat">
+                    <p class="bub me">What gives an AI tutor its context?</p>
+                    <p class="bub ai"><span class="stream" data-text="The pages you uploaded. I answer from the highlighted text in chapter 4, not from memory."></span></p>
+                    <div class="tabs"><span class="on">Chat</span><span>Quiz · 5</span><span>Cards · 8</span></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="panel band p-card" aria-label="Project Sentinel">
+          <div class="panel-in">
+            <!-- Sentinel -->
+            <article class="card" style="--tint:var(--k-api)" aria-labelledby="p2">
+              <div class="card-bar">
+                <span class="r-name"><b class="verb v-get">GET</b> /sentinel/gateway</span>
+                <span class="r-status">200</span>
+                <span class="r-type">Backend systems · 2026</span>
+                <span class="bar" aria-label="Interface 15%, API 45%, ops and tests 40%"><i class="k-ui" style="--w:15"></i><i class="k-api" style="--w:45"></i><i class="k-ops" style="--w:40"></i></span>
+              </div>
+              <div class="card-body">
+                <div class="card-text">
+                  <h3 id="p2"><span class="p-name">Project Sentinel</span> <span class="p-sub">A gateway that survives slow services</span></h3>
+                  <dl>
+                    <div><dt>Problem</dt><dd>When one microservice slows down, every request waiting on it slows down too.</dd></div>
+                    <div><dt>Role</dt><dd>Solo build: Go gateway with a circuit breaker written from scratch, React dashboard, chaos tests.</dd></div>
+                    <div><dt>Outcome</dt><dd>Requests over 200 ms fail over to a backup without being dropped, and the gateway recovers by itself under 500 ms injected lag and 20% packet loss, in about 8–10 MB of memory.</dd></div>
+                  </dl>
+                  <ul class="chips"><li>Go</li><li>React</li><li>WebSockets</li><li>Docker</li><li>Toxiproxy</li></ul>
+                  <p class="links"><a href="https://github.com/deepakrai9813/project-sentinel" data-hover>Source on GitHub</a><a href="https://github.com/deepakrai9813/project-sentinel/blob/07c010685146aa83c661c34db414d44b0eb059cf/backend/internal/circuitbreaker/circuitbreaker.go#L29-L36" data-hover>Read the circuit breaker</a></p>
+                </div>
+                <div class="viz v-sent" aria-hidden="true">
+                  <div class="sv-state"><span class="sv-pill" id="sv-pill">Circuit closed</span><span class="sv-lat">primary <b id="sv-lat">15</b> ms</span></div>
+                  <div class="sv-map">
+                    <div class="sv-node gw">Gateway</div>
+                    <div class="sv-paths">
+                      <div class="sv-path p1"><i></i><span class="sv-node">Primary</span></div>
+                      <div class="sv-path p2"><i></i><span class="sv-node">Backup</span></div>
+                    </div>
+                  </div>
+                  <div class="sv-spark" id="sv-spark"></div>
+                  <small class="sv-note">Threshold 200 ms · illustrative values</small>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="panel band p-card" aria-label="BookHaven">
+          <div class="panel-in">
+            <!-- BookHaven -->
+            <article class="card" style="--tint:var(--k-ui)" aria-labelledby="p3">
+              <div class="card-bar">
+                <span class="r-name"><b class="verb v-post">POST</b> /bookhaven/orders</span>
+                <span class="r-status s-201">201</span>
+                <span class="r-type">Full-stack commerce · 2026</span>
+                <span class="bar" aria-label="Interface 45%, API 35%, data 20%"><i class="k-ui" style="--w:45"></i><i class="k-api" style="--w:35"></i><i class="k-data" style="--w:20"></i></span>
+              </div>
+              <div class="card-body">
+                <div class="card-text">
+                  <h3 id="p3"><span class="p-name">BookHaven</span> <span class="p-sub">A store where the receipt matches the catalog</span></h3>
+                  <dl>
+                    <div><dt>Problem</dt><dd>A cart can sit open while prices and stock change underneath it.</dd></div>
+                    <div><dt>Role</dt><dd>Design and full-stack build: catalog, checkout, admin portal and order API.</dd></div>
+                    <div><dt>Outcome</dt><dd>A bookstore with category, price and rating filters, a multi-step checkout, and orders priced and stock-checked on the server, so the receipt always matches the catalog.</dd></div>
+                  </dl>
+                  <ul class="chips"><li>React</li><li>Node.js</li><li>Express</li><li>Vite</li></ul>
+                  <p class="links"><a href="https://github.com/deepakrai9813/BookHaven" data-hover>Source on GitHub</a><a href="https://github.com/deepakrai9813/BookHaven/blob/860330d645e8fe286732a8c7154adedc084effb1/server/routes/orders.js#L25-L53" data-hover>Read the order route</a></p>
+                </div>
+                <div class="viz v-book" aria-hidden="true">
+                  <div class="shelf"><b style="--c:#ff6a3d">Form &amp; Field</b><b style="--c:#d7ff3a">On Type</b><b style="--c:#9fb0ff">Book Haven</b></div>
+                  <ul class="rcpt">
+                    <li><span>Form &amp; Field</span><em>price</em><em>stock</em></li>
+                    <li><span>On Type</span><em>price</em><em>stock</em></li>
+                    <li><span>Book Haven</span><em>price</em><em>stock</em></li>
+                  </ul>
+                  <p class="rcpt-ok">Checked on the server · receipt matches catalog</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="panel band p-card" aria-label="LeadFinder AI">
+          <div class="panel-in">
+            <!-- LeadFinder -->
+            <article class="card" style="--tint:var(--k-data)" aria-labelledby="p4">
+              <div class="card-bar">
+                <span class="r-name"><b class="verb v-get">GET</b> /leadfinder/leads</span>
+                <span class="r-status">200</span>
+                <span class="r-type">AI product · 2026</span>
+                <span class="bar" aria-label="Interface 30%, API 20%, data 25%, AI 25%"><i class="k-ui" style="--w:30"></i><i class="k-api" style="--w:20"></i><i class="k-data" style="--w:25"></i><i class="k-ai" style="--w:25"></i></span>
+              </div>
+              <div class="card-body">
+                <div class="card-text">
+                  <h3 id="p4"><span class="p-name">LeadFinder AI</span> <span class="p-sub">Local leads that still need a website</span></h3>
+                  <dl>
+                    <div><dt>Problem</dt><dd>Freelancers waste hours finding local businesses that still don’t have a website.</dd></div>
+                    <div><dt>Role</dt><dd>Design and full-stack build in Next.js, with auth, database and AI outreach.</dd></div>
+                    <div><dt>Outcome</dt><dd>Search a city and niche, filter out directory and social listings like JustDial or Instagram, then generate a personal email or WhatsApp message for each lead.</dd></div>
+                  </dl>
+                  <ul class="chips"><li>Next.js 16</li><li>TypeScript</li><li>Prisma</li><li>NextAuth</li></ul>
+                  <p class="links"><a href="https://github.com/deepakrai9813/leadfinder-ai" data-hover>Source on GitHub</a></p>
+                </div>
+                <div class="viz v-lead" aria-hidden="true">
+                  <div class="lf-search">sweet shops · your city</div>
+                  <ul class="lf-list">
+                    <li><span>Sharma Sweets</span><em class="t-no">No website</em></li>
+                    <li class="drop"><span>City Dental Care</span><em class="t-has">Has website</em></li>
+                    <li><span>Green Leaf Florist</span><em class="t-soc">Social only</em></li>
+                  </ul>
+                  <p class="lf-msg"><span class="stream" data-text="Hi Sharma Sweets, I noticed customers can only find you on directories. A simple site could…"></span></p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="panel band stack" id="stack" aria-labelledby="stack-title">
+          <div class="panel-in">
+            <div class="sec-head">
+              <h2 id="stack-title" data-glyph>The stack, as a schema</h2>
+              <p data-words>Every table talks to the next one. I’d rather understand all of them than hand one off and hope.</p>
+            </div>
+            <div class="schema">
+              <div class="bus" aria-hidden="true"><i class="bus-lit"></i><i class="bus-pkt"></i></div>
+              <table class="tbl t-ui"><caption>interface</caption>
+                <tbody><tr><td>React</td><td>components</td></tr><tr><td>TypeScript</td><td>types</td></tr><tr><td>Next.js</td><td>routing, SSR</td></tr><tr><td>Vite</td><td>build</td></tr><tr><td>Tailwind</td><td>styles</td></tr></tbody></table>
+              <table class="tbl t-api"><caption>api</caption>
+                <tbody><tr><td>Node.js</td><td>runtime</td></tr><tr><td>Express</td><td>routes</td></tr><tr><td>Go</td><td>gateways</td></tr><tr><td>WebSockets</td><td>live data</td></tr><tr><td>REST</td><td>contracts</td></tr></tbody></table>
+              <table class="tbl t-data"><caption>data</caption>
+                <tbody><tr><td>Prisma</td><td>ORM</td></tr><tr><td>NextAuth</td><td>sessions</td></tr><tr><td>Server-side checks</td><td>integrity</td></tr></tbody></table>
+              <table class="tbl t-ai"><caption>ai</caption>
+                <tbody><tr><td>Groq API</td><td>inference</td></tr><tr><td>Llama 3.3</td><td>model</td></tr><tr><td>pdf.js</td><td>context</td></tr><tr><td>Streaming</td><td>tokens</td></tr></tbody></table>
+              <table class="tbl t-ops"><caption>ops</caption>
+                <tbody><tr><td>Docker</td><td>containers</td></tr><tr><td>GitHub Actions</td><td>CI, deploy</td></tr><tr><td>Toxiproxy</td><td>chaos</td></tr><tr><td>Vitest</td><td>tests</td></tr></tbody></table>
+            </div>
+          </div>
+        </section>
+        <section class="panel band how" id="how" aria-labelledby="how-title">
+          <div class="panel-in">
+            <div class="sec-head">
+              <h2 id="how-title" data-glyph>How I work, as a commit history</h2>
+              <p data-words>I like software that holds up when real people use it. Most of my projects start with one annoying problem and end with a small, complete product.</p>
+            </div>
+            <div class="log-wrap">
+              <div class="log-fill" aria-hidden="true"><i></i></div>
+              <ol class="log">
+                <li><code data-glyph>a91f3c2</code><span class="tag t-feat">feat</span><span class="msg">start from one annoying problem, not a tech stack</span></li>
+                <li><code data-glyph>7d0e5b1</code><span class="tag t-feat">feat</span><span class="msg">answer from the PDF you gave it, and stream the reply as it arrives</span></li>
+                <li><code data-glyph>3c48a9e</code><span class="tag t-fix">fix</span><span class="msg">price the order on the server, not in the browser</span></li>
+                <li><code data-glyph>e52b07f</code><span class="tag t-fix">fix</span><span class="msg">give a slow service five seconds to recover before trusting it again</span></li>
+                <li><code data-glyph>9b1d6a4</code><span class="tag t-test">test</span><span class="msg">break things on purpose with injected lag and packet loss</span></li>
+                <li><code data-glyph>0f7c2d8</code><span class="tag t-feat">feat</span><span class="msg">loading states, empty states, a filter that remembers what you picked</span></li>
+                <li><code data-glyph>c3e9f10</code><span class="tag t-docs">docs</span><span class="msg">write the README that explains how it works</span></li>
+              </ol>
+            </div>
+          </div>
+        </section>
+        <section class="panel band contact" id="contact" aria-labelledby="contact-title">
+          <div class="c-light" aria-hidden="true"></div>
+          <div class="wrap panel-in">
+            <h2 id="contact-title" data-scrub>Let’s build something that holds up.</h2>
+            <p>Hiring, collaborating, or curious how something here works? The fastest way to reach me today is GitHub.</p>
+            <div class="curl">
+              <pre><code><span class="c-dim">$</span> curl -X POST deepak.rai/hello \
+        -d '{"from": "you", "about": "a role, a project, or a question"}'
+
+    <span class="c-ok">201 Created</span>  Find me at github.com/deepakrai9813</code></pre>
+            </div>
+            <p class="cta"><a class="btn mag" href="https://github.com/deepakrai9813"><span data-hover>Open my GitHub</span></a><a class="btn ghost mag" href="https://github.com/deepakrai9813?tab=repositories"><span data-hover>Browse repositories</span></a></p>
+            <!-- Add when ready: email, LinkedIn and a résumé PDF -->
+          </div>
+        </section>
+      </div>
+      <nav class="rail" aria-label="Jump along the track">
+        <div class="rail-line"><i id="rail-fill"></i></div>
+        <ol>
+          <li><button type="button" data-panel="0">Work</button></li>
+          <li><button type="button" data-panel="1">BIAN AI</button></li>
+          <li><button type="button" data-panel="2">Sentinel</button></li>
+          <li><button type="button" data-panel="3">BookHaven</button></li>
+          <li><button type="button" data-panel="4">LeadFinder</button></li>
+          <li><button type="button" data-panel="5">Stack</button></li>
+          <li><button type="button" data-panel="6">How I work</button></li>
+          <li><button type="button" data-panel="7">Contact</button></li>
+        </ol>
+      </nav>
+    </div>
+
+    <footer class="foot">
+      <p class="wordmark" aria-hidden="true">deepak rai</p>
+      <div class="foot-row">
+        <span><i class="dot" aria-hidden="true"></i>All systems operational</span>
+        <span>© 2026 Deepak Rai</span>
+        <span>Hand-written HTML, CSS and JavaScript, with GSAP and Lenis for motion.</span>
+        <a href="#top" data-hover>Back to top</a>
+      </div>
     </footer>
-  </body>
+  </div>
+</main>
+
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command menu" hidden>
+  <div class="pal-box">
+    <input id="pal-input" placeholder="Jump to a section or run a request…" aria-label="Search commands" autocomplete="off">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot">Enter to run · Esc to close</p>
+  </div>
+</div>
+
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
+<script src="vendor/lenis.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
 </html>
