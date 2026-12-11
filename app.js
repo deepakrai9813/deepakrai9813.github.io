@@ -302,7 +302,7 @@
     if (!gustBox) { gustBox = document.createElement("div"); gustBox.className = "gust"; gustBox.setAttribute("aria-hidden", "true"); document.body.append(gustBox); }
     const W = innerWidth, H = innerHeight, rr = (a, b) => a + Math.random() * (b - a);
     for (let i = 0; i < n; i++) {
-      const s = mode === "drop" ? rr(14, 22) : rr(28, 58), el = leafSvg(s), kf = [];
+      const s = mode === "drop" ? rr(14, 22) : rr(20, 40), el = leafSvg(s), kf = [];
       let dur, delay;
       if (mode === "drop") {
         const x0 = from.left + from.width * rr(0.3, 0.9) - s / 2, y0 = from.top + from.height * 0.5 - s / 2, fall = rr(110, 220), sway = rr(18, 36), r0 = rr(-40, 40), spin = rr(-260, 260);
@@ -975,12 +975,14 @@ void main(){
       const m11 = Math.PI / 4 * PHY.h * PHY.h, m22 = Math.PI / 4, Ia = Math.PI / 128 * Math.pow(1 - PHY.h * PHY.h, 2);
       const F = 1100;     // focal length for perspective, px
       const PL = 0.46;    // the blade is about half the painted cell; physics runs in blade lengths
+      // leaves are drawn at DRAW of their physics size: falling speed goes roughly with the square root of size, like real leaves
+      const DRAW = 0.76;
       const TILT = 0.92, cT = Math.cos(TILT), sT = Math.sin(TILT); // we look down on the falling leaves a little, so they show their faces
       let W = innerWidth, H = innerHeight, T = 0;
       const mk = (x, y, temp) => {
         const kind = (Math.random() * KINDS.length) | 0, m = rnd(0.13, 0.2), tumbler = Math.random() < 0.12;
         return {
-          x, y, z: rnd(-200, 200), kind, size: rnd(64, 124) * (smallScreen ? 0.68 : 1),
+          x, y, z: rnd(-200, 200), kind, size: rnd(64, 124) * (smallScreen ? 0.68 : 1) * DRAW,
           m, I: m * (1 + PHY.h * PHY.h) / 12, CR: rnd(1.0, 1.4), lt: tumbler ? rnd(0.06, 0.1) : rnd(0, 0.025),
           th: rnd(-0.6, 0.6), om: rnd(-2, 2), bx: rnd(-0.3, 0.3), by: rnd(-0.3, 0.3), vs: 0, wh: 0, wu: 0, nz: 0,
           phi: rnd(0, 6.283), dphi: 0, psi: rnd(0, 6.283), dpsi: rnd(-0.6, 0.6), fold: rnd(0.15, 0.5), curl0: rnd(-0.15, 0.3), sig: rnd(150, 260),
@@ -1204,15 +1206,15 @@ void main(){
               const fade = l.temp ? clamp(Math.min(l.t / 0.3, (l.life - l.t) / 0.9), 0, 1) : 1;
               const dn = (l.z + 240) / 480;                       // 0 far … 1 near
               const k = l.kind, col = k % 4, row = (k / 4) | 0;
-              gl.uniform2f(U.uPos, l.x, l.y); gl.uniform1f(U.uSize, l.size * l.sc);
+              gl.uniform2f(U.uPos, l.x, l.y); gl.uniform1f(U.uSize, l.size * DRAW * l.sc);
               gl.uniformMatrix3fv(U.uRot, false, l.R);
               gl.uniform4f(U.uCell, col * 0.125, row * 0.5, 0.125, 0.5);
               gl.uniform4f(U.uBend, l.fold, clamp(l.curl0 + l.load * 0.05, -0.45, 0.55), Math.min(0.7, Math.abs(l.om) * 0.035), T * 7 + l.kind);
               gl.uniform1f(U.uAlpha, fade * (0.88 + dn * 0.12));
               if (pass === 0) {
                 // a soft shadow, but never so blurred that the leaf's atlas cell bleeds into a box
-                gl.uniform4f(U.uShadow, 0.42, 0.72, 1, 10 + dn * 36);
-                gl.uniform1f(U.uBias, clamp(4.4 - Math.log2(CH / (l.size * l.sc * dpr)), 0, 2.6));
+                gl.uniform4f(U.uShadow, 0.42, 0.72, 1, (10 + dn * 36) * DRAW);
+                gl.uniform1f(U.uBias, clamp(4.4 - Math.log2(CH / (l.size * DRAW * l.sc * dpr)), 0, 2.6));
               }
               else { gl.uniform4f(U.uShadow, 0, 0, 0, 0); gl.uniform1f(U.uBias, Math.abs(dn - 0.58) * 2.6); }
               gl.drawElements(gl.TRIANGLES, NI, gl.UNSIGNED_SHORT, 0);
@@ -1229,7 +1231,7 @@ void main(){
           if (cv.width !== Math.round(innerWidth * dpr)) { cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
           c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cv.width, cv.height);
           for (const l of [...L, ...Tm].sort((a, b) => a.z - b.z)) {
-            const R = l.R, s = (l.size * l.sc / CH) * dpr, front = R[8] >= 0, col = l.kind % 4, row = (l.kind / 4) | 0;
+            const R = l.R, s = (l.size * DRAW * l.sc / CH) * dpr, front = R[8] >= 0, col = l.kind % 4, row = (l.kind / 4) | 0;
             c2.globalAlpha = l.temp ? clamp(Math.min(l.t / 0.3, (l.life - l.t) / 0.9), 0, 1) : 1;
             c2.setTransform(R[0] * s, R[1] * s, R[3] * s, R[4] * s, l.x * dpr, l.y * dpr);
             c2.drawImage(atlas, col * CW + (front ? 0 : 1024), row * CH, CW, CH, -CW / 2, -CH / 2, CW, CH);
