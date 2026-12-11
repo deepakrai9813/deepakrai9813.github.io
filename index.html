@@ -15,9 +15,9 @@
 <link rel="stylesheet" href="style.css">
 <script>
   (function (d) {
-    // two looks for one page: Professional (class "plain") and Decorated (the default)
-    var r = d.documentElement, plain = false, v = null, h = location.hash;
-    try { plain = localStorage.getItem("dr-mode") === "plain"; } catch (e) {}
+    // two looks for one page: Professional (class "plain", the default) and Decorated, kept once a visitor picks it
+    var r = d.documentElement, plain = true, v = null, h = location.hash;
+    try { plain = localStorage.getItem("dr-mode") !== "live"; } catch (e) {}
     // the switch leaves a note in window.name, which survives the reload even where storage is blocked
     try { if (window.name.indexOf("dr-veil:") === 0) { v = JSON.parse(window.name.slice(8)); window.name = ""; } } catch (e) {}
     if (h === "#plain" || h === "#professional") plain = true; else if (h === "#decorated") plain = false;
@@ -98,8 +98,8 @@
     <button class="kbtn" id="palette-open" type="button" aria-haspopup="dialog" title="Command menu"><span class="kbd">Ctrl K</span><span class="sr">Open command menu</span></button>
     <div class="style-switch" role="group" aria-label="Portfolio style">
       <span class="ss-thumb" aria-hidden="true"></span>
-      <button type="button" class="ss-btn ss-pro" data-style="pro" aria-pressed="false">Professional</button>
-      <button type="button" class="ss-btn ss-deco" data-style="deco" aria-pressed="true"><svg class="ss-leaf" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><defs><linearGradient id="ssg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f8a3c"/><stop offset=".55" stop-color="#9ad14a"/><stop offset="1" stop-color="#f2c53c"/></linearGradient></defs><path d="M4.5 19.5C4.5 11 10 4.8 20.5 3.5 19.6 13.4 13.5 19.5 4.5 19.5Z" fill="url(#ssg)"/><path d="M4.5 19.5 15 9" stroke="rgb(255 255 255 / .7)" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg><span>Decorated</span></button>
+      <button type="button" class="ss-btn ss-pro" data-style="pro" aria-pressed="true">Professional</button>
+      <button type="button" class="ss-btn ss-deco" data-style="deco" aria-pressed="false"><svg class="ss-leaf" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><defs><linearGradient id="ssg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f8a3c"/><stop offset=".55" stop-color="#9ad14a"/><stop offset="1" stop-color="#f2c53c"/></linearGradient></defs><path d="M4.5 19.5C4.5 11 10 4.8 20.5 3.5 19.6 13.4 13.5 19.5 4.5 19.5Z" fill="url(#ssg)"/><path d="M4.5 19.5 15 9" stroke="rgb(255 255 255 / .7)" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg><span>Decorated</span></button>
       <span class="ss-nudge" aria-hidden="true"><i></i>See it come alive</span>
     </div>
   </div>
