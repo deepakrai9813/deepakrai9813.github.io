@@ -261,7 +261,7 @@
   const STYLE = PLAIN ? "pro" : "deco";
   const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const VEIL_IN = root.classList.contains("veil-on");
-  const hooks = { gust: null, burst: null };
+  const hooks = { gust: null, burst: null, ready: null };
   let veilOpen = () => {}; const veilOpening = new Promise(r => (veilOpen = r));
   if (!VEIL_IN) veilOpen();
   const sw = $(".style-switch"), swBtns = $$(".ss-btn", sw), thumb = $(".ss-thumb", sw), nudge = $(".ss-nudge", sw);
@@ -281,7 +281,7 @@
   const puffDir = p => p.dataset.d.split(",").map(Number);
 
   // a gust of painted leaves, drawn as small SVGs, for the Professional page (which has no leaf engine)
-  const LEAF_COLS = [["#2f7a30", "#8cc63f"], ["#5d8f22", "#c3d94a"], ["#c99a16", "#f4d35e"], ["#d2601f", "#f59e42"], ["#b5321c", "#ec6a3c"], ["#8a5a1c", "#d39a3a"]];
+  const LEAF_COLS = [["#3f7a2e", "#7aa646"], ["#6c8a32", "#b3b456"], ["#b48a26", "#dcc25a"], ["#9c3020", "#d07a38"], ["#94301f", "#c4683a"], ["#7a5222", "#b38a44"]];   // the same muted, weathered colours as the leaf engine
   const LEAF_D = [
     "M0-22C11-14 12 5 0 22-12 5-11-14 0-22Z",
     "M0-21 3.6-10 13-14.5 9.6-3.6 20-1 9.2 4.6 12.6 15 2.4 10 0 22-2.4 10-12.6 15-9.2 4.6-20-1-9.6-3.6-13-14.5-3.6-10Z",
@@ -294,7 +294,8 @@
     el.setAttribute("viewBox", "-26 -26 52 52"); el.setAttribute("width", size); el.setAttribute("height", size);
     el.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>` +
       `<path d="${d}" fill="rgb(20 30 60 / .16)" transform="translate(3 5)"/><path d="${d}" fill="url(#${id})"/>` +
-      `<path d="M0 21V-18" stroke="rgb(255 255 255 / .55)" stroke-width="1.3" stroke-linecap="round" fill="none"/>`;
+      `<path d="M0 21V-18" stroke="rgb(255 246 214 / .38)" stroke-width="1" stroke-linecap="round" fill="none"/>` +
+      `<path d="M0 21Q.6 24.5 2 27" stroke="rgb(110 82 44 / .8)" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
     gustBox.append(el); return el;
   };
   function leafGust(n, mode, from) {
@@ -361,7 +362,8 @@
     scrollTo(0, 0);
     const lift = async () => {
       await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(1200)]);
-      await wait(PLAIN ? 120 : 260);
+      if (hooks.ready) await Promise.race([hooks.ready, wait(3000)]);
+      await wait(PLAIN ? 120 : 200);
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const done = [];
       if (PLAIN) {
@@ -493,10 +495,15 @@
     run("GET /deepak");
   } else {
     G.registerPlugin(ST);
-    lenis = new Lenis({ lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
+    // phones resize the viewport as the address bar slides; re-measuring every time makes the scroll stutter
+    ST.config({ ignoreMobileResize: true });
+    lenis = new Lenis({ lerp: 0.07, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.3 });
     lenis.on("scroll", ST.update);
     G.ticker.add(t => lenis.raf(t * 1000));
     G.ticker.lagSmoothing(0);
+    // nothing moves until the heavy setup is done, the fonts are in and the scroll map is measured,
+    // so the first animation never has to catch up on a blocked frame
+    let markReady; const ready = new Promise(r => (markReady = r)); hooks.ready = ready;
 
     const hero = $(".hero"), heroIn = $(".hero-in"), stage = $(".stage"), con = $("#console"), beam = $(".beam");
     const name = $(".name"), nameTxt = $(".name-txt"), lede = $(".lede");
@@ -523,11 +530,16 @@
         .to(stage, { y: 0, opacity: 1, duration: 1.3, ease: "expo.out" }, 0.35)
         .add(() => run("GET /deepak"), 1.0);
     };
-    if (seen || VEIL_IN) { intro.remove(); if (VEIL_IN) { lenis.stop(); veilOpening.then(revealHero); } else revealHero(); }
+    if (seen || VEIL_IN) {
+      intro.remove(); lenis.stop();
+      if (VEIL_IN) Promise.all([veilOpening, ready]).then(revealHero);
+      else ready.then(() => { revealHero(); lenis.start(); });
+    }
     else {
       lenis.stop();
       const path = "/deepak", ip = $("#intro-path"), is = $("#intro-status");
-      const tl = G.timeline({ onComplete: () => { intro.remove(); lenis.start(); try { sessionStorage.setItem("dr-intro", "1"); } catch {} } });
+      const tl = G.timeline({ paused: true, onComplete: () => { intro.remove(); lenis.start(); try { sessionStorage.setItem("dr-intro", "1"); } catch {} } });
+      ready.then(() => tl.play());
       tl.to({}, { duration: 0.45, onUpdate() { ip.textContent = path.slice(0, Math.ceil(this.progress() * path.length)); } })
         .to("#intro-fill", { scaleX: 1, duration: 0.8, ease: "power2.inOut" }, 0.1)
         .add(() => { is.classList.add("ok"); scrambleText(is, `200 OK · ${rand(70, 140)} ms`, 300); }, 0.85)
@@ -728,31 +740,39 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. 
   return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y); }
 float fbm(vec2 p){ float s = 0., a = .5; mat2 m = mat2(.8, .6, -.6, .8);
   for (int i = 0; i < 5; i++){ s += a * noise(p); p = m * p * 2.03 + 17.1; a *= .5; } return s; }
+float fbm3(vec2 p){ float s = 0., a = .5; mat2 m = mat2(.8, .6, -.6, .8);
+  for (int i = 0; i < 3; i++){ s += a * noise(p); p = m * p * 2.03 + 17.1; a *= .5; } return s; }
+// billows: folded noise gives the rounded, cauliflower lumps of a cumulus
+float billow(vec2 p){ float s = 0., a = .5; mat2 m = mat2(.8, .6, -.6, .8);
+  for (int i = 0; i < 4; i++){ s += a * (1. - abs(noise(p) * 2. - 1.)); p = m * p * 2.07 + 9.3; a *= .5; } return s; }
+float cloud(vec2 w, float t){ return fbm(w) * .62 + billow(w * 1.9 + vec2(t * .22, 0.)) * .5; }
 void main(){
   vec2 px = vec2(v.x * R.x, (1. - v.y) * R.y);
-  vec2 p = (px + S) / max(R.y, 480.) * 1.8;
+  vec2 p = (px + S) / max(R.y, 480.) * 1.6;
   float t = T;
-  vec2 q = vec2(fbm(p * .7 + vec2(0., t * .3)), fbm(p * .7 + vec2(5.2, 1.3) - vec2(t * .25, 0.)));
-  vec2 w = p + 1.15 * q + vec2(t * .8, -t * .1);
-  float puff = 1. - abs(noise(w * 2.4 - vec2(t * .4, 0.)) * 2. - 1.);
-  float n = fbm(w) + (puff - .5) * .12, n2 = fbm(w + vec2(.06, -.24));
-  float clump = noise(p * .5 + vec2(.3 * t, .1 * t));
+  // the air folds the cloud slowly; it drifts with the scroll
+  vec2 q = vec2(fbm3(p * .55 + vec2(0., t * .18)), fbm3(p * .55 + vec2(5.2, 1.3) - vec2(t * .14, 0.)));
+  vec2 w = p + .8 * q + vec2(t * .45, -t * .05);
+  float n = cloud(w, t);
   float wx = X.z * R.x, dx = (px.x - X.x + (q.x - .5) * wx * 1.8) / wx;
   float wy = Y.z * R.y, dy = (px.y - Y.x + (q.y - .5) * wy * 1.8) / wy;
   float m = clamp(exp(-dx * dx) * X.y + exp(-dy * dy) * Y.y, 0., 1.);
-  float d = min(1., smoothstep(.2, .52, n + m * .6 - .3) * smoothstep(0., .22, m) * (.7 + .5 * clump));
-  float lit = clamp(.6 + (n - n2) * 4.6, 0., 1.);
+  float d = smoothstep(.46, .78, n + m * .58 - .3) * smoothstep(0., .18, m);
+  // ragged, wispy edges: fine noise eats into the thin parts only
+  d = clamp(d - (1. - d) * noise(w * 6.5 + vec2(t * .5, 0.)) * .42, 0., 1.);
+  // sunlight from the top left: thinner toward the sun means lit, thicker means in its own shadow
+  float n2 = cloud(w + vec2(-.05, -.09), t);
+  float lit = clamp(.64 + (n - n2) * 4.2, 0., 1.);
   float core = smoothstep(.55, 1., d);
-  vec3 col = mix(Cs, Cl, pow(lit, .75));
-  col = mix(col, Cs * .9, core * .3 * (1. - lit));
-  col = mix(col, Ca, .5 * smoothstep(.78, 1., lit) * (1. - core));
+  vec3 col = mix(Cs, mix(vec3(.95, .96, .985), Cl, smoothstep(.45, 1., lit)), smoothstep(0., .62, lit));
+  col = mix(col, Cs * .97, core * .2 * (1. - lit));
+  col += Ca * d * (1. - d) * 4. * lit * .1;             // a bright rim where thin edges catch the sun
+  col = min(col, vec3(1.));
   float sa = Sk.a * m * m * (1. - d);
-  vec3 c = col * d + Sk.rgb * sa;
-  float a = d + sa;
-  gl_FragColor = vec4(c, a) * .97;
+  gl_FragColor = vec4(col * d + Sk.rgb * sa, d + sa) * .97;
 }`;
       const VS = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
-      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (gl.getShaderParameter(o, gl.COMPILE_STATUS)) return o; console.warn("fog:", gl.getShaderInfoLog(o)); return null; };
       const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
       if (!vs || !fs) return null;
       const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
@@ -763,10 +783,10 @@ void main(){
       const at = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
       const U = {}; ["R", "T", "S", "X", "Y", "Cs", "Cl", "Ca", "Sk"].forEach(n => (U[n] = gl.getUniformLocation(pr, n)));
       const dark = root.dataset.theme === "dark"; // the site is locked to its light, mist-white look
-      gl.uniform3fv(U.Cs, dark ? [0.16, 0.19, 0.38] : [0.55, 0.61, 0.77]);
+      gl.uniform3fv(U.Cs, dark ? [0.16, 0.19, 0.38] : [0.8, 0.82, 0.875]);
       gl.uniform3fv(U.Cl, dark ? [0.86, 0.89, 1] : [1, 1, 1]);
-      gl.uniform3fv(U.Ca, dark ? [0.75, 0.8, 1] : [1, 0.96, 0.87]);
-      gl.uniform4fv(U.Sk, dark ? [0.09, 0.12, 0.34, 0.5] : [0.52, 0.68, 0.98, 0.26]);
+      gl.uniform3fv(U.Ca, dark ? [0.75, 0.8, 1] : [1, 0.97, 0.9]);
+      gl.uniform4fv(U.Sk, dark ? [0.09, 0.12, 0.34, 0.5] : [0.74, 0.81, 0.95, 0.08]);
       gl.clearColor(0, 0, 0, 0);
       let W = 0, H = 0, low = null, idle = true, lost = false;
       const fit = () => { low = root.classList.contains("lite"); const k = low ? 0.34 : 0.45; W = innerWidth; H = innerHeight; cv.width = Math.max(2, Math.round(W * k)); cv.height = Math.max(2, Math.round(H * k)); gl.viewport(0, 0, cv.width, cv.height); idle = false; };
@@ -789,7 +809,10 @@ void main(){
     /* --- leaves: painted like real ones, lit as bent 3D blades, and flown by the falling-plate model of
            Andersen, Pesavento & Wang (J. Fluid Mech. 2005): added mass, drag, circulation lift and the
            torques that make a leaf flutter, glide and tumble. Every scroll is a gust of air. --- */
-    const Leaves = (() => {
+    // built once the intro is on screen (see the ready gate below), so the first paint never waits on it
+    const NO_LEAVES = { step() {}, draw() {}, burst() {} };
+    let Leaves = NO_LEAVES;
+    const makeLeaves = () => {
       let cv = $("#leaves");
       const dark = root.dataset.theme === "dark"; // the site is locked to its light, mist-white look
       const smallScreen = innerWidth < 700;
@@ -800,32 +823,34 @@ void main(){
       const CW = 256, CH = 512, AW = 2048, AH = 1024;
       const atlas = document.createElement("canvas"); atlas.width = AW; atlas.height = AH;
       const bump = document.createElement("canvas"); bump.width = 512; bump.height = 512;
-      const A = atlas.getContext("2d"), B = bump.getContext("2d");
+      const A = atlas.getContext("2d", { willReadFrequently: true }), B = bump.getContext("2d");
       B.fillStyle = "#000"; B.fillRect(0, 0, 512, 512);
       const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
       const mixc = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
       const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
       const KINDS = [
-        { type: "maple", c0: "#3c7a2a", c1: "#78ad3c", vein: "#c4dc86", fall: 0 },
-        { type: "maple", c0: "#b3261a", c1: "#ec7a26", vein: "#f6c47a", fall: 1, keep: "#e2b42e" },
-        { type: "oak", c0: "#8c5a1c", c1: "#c99436", vein: "#e7c98a", fall: 1, keep: "#9a8a2a" },
-        { type: "beech", c0: "#2d6a2c", c1: "#62a03e", vein: "#b0d27e", fall: 0 },
-        { type: "birch", c0: "#cf9a1a", c1: "#f2d04a", vein: "#f8e6a6", fall: 1, keep: "#a9b23a" },
-        { type: "cherry", c0: "#a92a1c", c1: "#e46a2c", vein: "#f2b688", fall: 1, keep: "#d9a23a" },
-        { type: "willow", c0: "#7d9a30", c1: "#c6c64a", vein: "#ecebb0", fall: 0 },
-        { type: "ginkgo", c0: "#d79f16", c1: "#f6d640", vein: "#fae9a8", fall: 1, keep: "#c8c23a" }
+        { type: "maple", c0: "#3f7a2e", c1: "#7aa646", vein: "#c2d68e", fall: 0 },
+        { type: "maple", c0: "#9c3020", c1: "#d8762e", vein: "#efc283", fall: 1, keep: "#d4ae3a" },
+        { type: "oak", c0: "#7a5222", c1: "#b38a44", vein: "#dcc28e", fall: 1, keep: "#8d8a36" },
+        { type: "beech", c0: "#356a30", c1: "#6c9c46", vein: "#b2cc86", fall: 0 },
+        { type: "birch", c0: "#c08f22", c1: "#e6c652", vein: "#f2e2a8", fall: 1, keep: "#a3aa44" },
+        { type: "cherry", c0: "#94301f", c1: "#cf6a34", vein: "#ebb48c", fall: 1, keep: "#c99a40" },
+        { type: "willow", c0: "#7a9436", c1: "#bdbb56", vein: "#e6e4b2", fall: 0 },
+        { type: "aspen", c0: "#c4931e", c1: "#ead058", vein: "#f4e6ae", fall: 1, keep: "#b7b440" }
       ];
       const saw = (x, sharp) => { const f = x - Math.floor(x); return Math.pow(f, sharp); };
       // outline polygon (cell px) and vein polylines [{pts, w}] per species
-      const shapeOf = k => {
+      const shapeOf0 = k => {
         const out = [], veins = [], cx = 128;
+        const tr = Array.from({ length: 130 }, () => Math.random());
+        const tv = (t, o) => { const f = t * 63, i = f | 0, u = f - i; return tr[i + o] + (tr[i + o + 1] - tr[i + o]) * u; };
         const pinnate = (len, baseY, wf, teeth, amp, nSec, angle, bend) => {
           const mid = t => [cx + bend * Math.sin(Math.PI * t), baseY - t * len];
           const N = 160;
           for (let s = 0; s <= 1; s++) for (let i = 0; i <= N; i++) {
             const t = s ? 1 - i / N : i / N, side = s ? -1 : 1, [mx, my] = mid(t);
             let w = wf(t) * (side < 0 ? 0.95 : 1);
-            if (teeth) w += amp * (saw(t * teeth + (side < 0 ? 0.37 : 0), 2.2) - 0.5) * Math.min(1, t * 6) * Math.min(1, (1 - t) * 8);
+            if (teeth) w += amp * (0.5 + 0.9 * tv(t, side < 0 ? 65 : 0)) * (saw(t * teeth + (side < 0 ? 0.37 : 0), 2.2) - 0.5) * Math.min(1, t * 6) * Math.min(1, (1 - t) * 8);
             out.push([mx + side * w, my]);
           }
           const midPts = []; for (let i = 0; i <= 40; i++) midPts.push(mid(i / 40 * 0.985));
@@ -863,26 +888,22 @@ void main(){
               veins.push({ pts: q, w: [1.8, 0.45] });
             }
           }
-          return { out, veins, base: [128, 294], stem: [[128, 294], [131, 360], [136, 420]] };
-        }
-        if (k.type === "ginkgo") {
-          const c = [128, 330];
-          out.push(c);
-          for (let i = 0; i <= 140; i++) {
-            const th = -Math.PI / 2 - 1.15 + (i / 140) * 2.3, d = th + Math.PI / 2;
-            const r = 150 * (0.93 + 0.05 * Math.sin(th * 23) + 0.03 * Math.sin(th * 7)) * (1 - 0.32 * Math.exp(-Math.pow(d / 0.09, 2))) * (0.86 + 0.14 * Math.cos(d * 1.2));
-            out.push([c[0] + Math.cos(th) * r, c[1] + Math.sin(th) * r]);
-          }
-          for (let i = 0; i <= 36; i++) { const th = -Math.PI / 2 - 1.08 + (i / 36) * 2.16, pts = []; for (let j = 0; j <= 10; j++) { const u = j / 10; pts.push([c[0] + Math.cos(th) * 142 * u, c[1] + Math.sin(th) * 142 * u]); } veins.push({ pts, w: [1.1, 0.5] }); }
-          return { out, veins, base: c, stem: [c, [130, 410], [134, 490]] };
+          return { out, veins, base: [128, 294], stem: [[128, 294], [131, 322], [136, 348], [143, 370]] };
         }
         if (k.type === "oak") pinnate(392, 448, t => 96 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.7) * (0.5 + 0.5 * Math.pow(Math.abs(Math.sin(Math.PI * (t * 4.6 + 0.25))), 0.6)), 0, 0, 6, 0.7, 6);
         if (k.type === "beech") pinnate(390, 450, t => 86 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.9)), 0.85), 10, 7, 9, 0.6, -5);
         if (k.type === "birch") pinnate(350, 440, t => 104 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.72)), 0.9) * (1 - 0.18 * t), 22, 6, 8, 0.65, 4);
         if (k.type === "cherry") pinnate(410, 455, t => 80 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.8) * (1 - 0.4 * Math.max(0, (t - 0.72) / 0.28)), 34, 3.4, 10, 0.55, 7);
         if (k.type === "willow") pinnate(430, 460, t => 40 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.9), 40, 2, 14, 0.5, 10);
+        if (k.type === "aspen") pinnate(330, 430, t => 112 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.62)), 0.72) * (1 - 0.1 * t), 16, 5, 6, 0.7, 3);
         const by = out[0][1];
-        return { out, veins, base: [128, by], stem: [[128, by], [129, by + 26], [131, Math.min(505, by + 52)]] };
+        return { out, veins, base: [128, by], stem: [[128, by], [130, by + 16], [133, by + 30], [137, Math.min(505, by + 42)]] };
+      };
+      // no leaf is symmetric: one half a little wider, and an edge that wanders
+      const shapeOf = k => {
+        const sh = shapeOf0(k), n = sh.out.length, ph = rnd(0, 6.28), ph2 = rnd(0, 6.28), asym = rnd(0.03, 0.07) * (Math.random() < 0.5 ? -1 : 1);
+        sh.out = sh.out.map(([x, y], i) => { const u = i / n, dx = x - 128, f = 1 + asym * Math.sign(dx) + 0.025 * Math.sin(u * 18.85 + ph) + 0.012 * Math.sin(u * 69.1 + ph2); return [128 + dx * f, y]; });
+        return sh;
       };
       // soft(): draw something blurred. Canvas filters where the browser has them, else a small copy stretched back up (Safari)
       const hasFilter = (() => { const t = document.createElement("canvas").getContext("2d"); t.filter = "blur(2px)"; return t.filter === "blur(2px)"; })();
@@ -904,7 +925,7 @@ void main(){
         let c0 = hex(k.c0), c1 = hex(k.c1), vc = hex(k.vein);
         if (back) { const pale = [212, 222, 188]; c0 = mixc(c0, pale, 0.42); c1 = mixc(c1, pale, 0.36); vc = mixc(vc, [250, 248, 225], 0.5); }
         // petiole
-        strokeTaper(g, sh.stem, 5.5, 3.2, css(mixc(c0, [120, 90, 40], 0.45)));
+        strokeTaper(g, sh.stem, 4.6, 2.4, css(mixc(c0, [112, 84, 44], 0.55)));
         g.save(); pathOf(g, sh.out); g.clip();
         // blade: base-to-tip gradient plus a lighter heart
         const top = Math.min(...sh.out.map(p => p[1])), bot = Math.max(...sh.out.map(p => p[1]));
@@ -944,7 +965,7 @@ void main(){
         const sx = 128, sy = (top + bot) / 2, sr = (bot - top) * 0.5, sg = g.createRadialGradient(sx - 20, sy - 30, 0, sx - 20, sy - 30, sr);
         sg.addColorStop(0, `rgba(255,255,240,${back ? 0.1 : 0.16})`); sg.addColorStop(1, "rgba(255,255,240,0)"); g.fillStyle = sg; g.fillRect(0, 0, CW, CH);
         g.restore();
-        g.lineWidth = 1.2; g.strokeStyle = css(mixc(c0, [40, 25, 10], 0.5), 0.55); pathOf(g, sh.out); g.stroke();
+        g.lineWidth = 0.9; g.strokeStyle = css(mixc(c0, [40, 25, 10], 0.5), 0.28); pathOf(g, sh.out); g.stroke();
         g.restore();
       };
       const holes = (sh, ox, oy) => {
@@ -969,6 +990,44 @@ void main(){
         B.restore();
         return sh;
       });
+      // weathering, in one pass over the atlas. Real leaves are never evenly coloured: the blade is mottled,
+      // fallen leaves dry brown from the edge inward in ragged fronts, green ones yellow in patches, and none is as saturated as paint
+      (() => {
+        const NW = 256, NH = 512, nz = new Float32Array(NW * NH * 2), sm = t => t * t * (3 - 2 * t);
+        const lat = n => { const a = new Float32Array((n + 1) * (n * 2 + 1)); for (let i = 0; i < a.length; i++) a[i] = Math.random(); return [n, a]; };
+        const vn = ([n, a], u, v) => { const fx = u * n, fy = v * n, ix = fx | 0, iy = fy | 0, tx = sm(fx - ix), ty = sm(fy - iy), w = n + 1, i = iy * w + ix; const t0 = a[i] + (a[i + 1] - a[i]) * tx, t1 = a[i + w] + (a[i + w + 1] - a[i + w]) * tx; return t0 + (t1 - t0) * ty; };
+        const o1 = [lat(5), lat(13), lat(31)], o2 = [lat(4), lat(9), lat(23)];
+        for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+          const u = x / NW, v = y / NW, j = (y * NW + x) * 2;
+          nz[j] = vn(o1[0], u, v) * 0.55 + vn(o1[1], u, v) * 0.3 + vn(o1[2], u, v) * 0.15;
+          nz[j + 1] = vn(o2[0], u, v) * 0.6 + vn(o2[1], u, v) * 0.28 + vn(o2[2], u, v) * 0.12;
+        }
+        // how deep inside the blade a pixel is: the atlas shrunk to an eighth and read back smoothly
+        const EW = AW / 8, EH = AH / 8, ec = document.createElement("canvas"); ec.width = EW; ec.height = EH;
+        const ex = ec.getContext("2d", { willReadFrequently: true }); ex.imageSmoothingEnabled = true; ex.imageSmoothingQuality = "high"; ex.drawImage(atlas, 0, 0, EW, EH);
+        const ea = ex.getImageData(0, 0, EW, EH).data;
+        const inside = (x, y) => { const fx = Math.min(EW - 1.001, x / 8), fy = Math.min(EH - 1.001, y / 8), ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, i = (iy * EW + ix) * 4 + 3; const t0 = ea[i] + (ea[i + 4] - ea[i]) * tx, t1 = ea[i + EW * 4] + (ea[i + EW * 4 + 4] - ea[i + EW * 4]) * tx; return (t0 + (t1 - t0) * ty) / 255; };
+        const img = A.getImageData(0, 0, AW, AH), d = img.data;
+        const offs = KINDS.map(() => [(Math.random() * NW) | 0, (Math.random() * NH) | 0]);
+        const ss = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+        for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
+          const i = (y * AW + x) * 4; if (d[i + 3] < 6) continue;
+          const cell = x >> 8, back = cell >= 4, ki = (cell & 3) + (y >> 9) * 4, k = KINDS[ki], of = offs[ki];
+          const j = ((((y & 511) + of[1]) % NH) * NW + (((x & 255) + of[0]) % NW)) * 2, n1 = nz[j], n2 = nz[j + 1], e = inside(x, y);
+          let r = d[i], g = d[i + 1], b = d[i + 2];
+          const m = 0.86 + 0.28 * n1; r *= m; g *= m; b *= m;
+          if (k.fall) {
+            const dry = ss(0.5, 0.82, (1 - e) * 0.95 + n2 * 0.6 - 0.12) * 0.85, br = back ? [156, 120, 78] : [112, 72, 38];
+            r += (br[0] - r) * dry; g += (br[1] - g) * dry; b += (br[2] - b) * dry;
+          } else {
+            const yel = ss(0.62, 0.86, n2) * 0.4 + ss(0.55, 0.9, 1 - e) * 0.18;
+            r += (178 - r) * yel; g += (162 - g) * yel; b += (72 - b) * yel;
+          }
+          const lum = r * 0.3 + g * 0.59 + b * 0.11; r += (lum - r) * 0.12; g += (lum - g) * 0.12; b += (lum - b) * 0.12;
+          d[i] = r; d[i + 1] = g; d[i + 2] = b;
+        }
+        A.putImageData(img, 0, 0);
+      })();
 
       /* ---------- 2. physics: one falling plate per leaf ---------- */
       const PHY = { h: 0.08, CT: 1.0, CD0: 0.12, CD90: 2.0, g: 60 };
@@ -980,17 +1039,18 @@ void main(){
       const TILT = 0.92, cT = Math.cos(TILT), sT = Math.sin(TILT); // we look down on the falling leaves a little, so they show their faces
       let W = innerWidth, H = innerHeight, T = 0;
       const mk = (x, y, temp) => {
-        const kind = (Math.random() * KINDS.length) | 0, m = rnd(0.13, 0.2), tumbler = Math.random() < 0.12;
+        const kind = (Math.random() * KINDS.length) | 0, m = rnd(0.13, 0.2), tumbler = Math.random() < 0.08;
         return {
           x, y, z: rnd(-200, 200), kind, size: rnd(64, 124) * (smallScreen ? 0.68 : 1) * DRAW,
           m, I: m * (1 + PHY.h * PHY.h) / 12, CR: rnd(1.0, 1.4), lt: tumbler ? rnd(0.06, 0.1) : rnd(0, 0.025),
           th: rnd(-0.6, 0.6), om: rnd(-2, 2), bx: rnd(-0.3, 0.3), by: rnd(-0.3, 0.3), vs: 0, wh: 0, wu: 0, nz: 0,
           phi: rnd(0, 6.283), dphi: 0, psi: rnd(0, 6.283), dpsi: rnd(-0.6, 0.6), fold: rnd(0.15, 0.5), curl0: rnd(-0.15, 0.3), sig: rnd(150, 260),
-          temp: !!temp, life: temp ? rnd(3, 5.5) : 0, t: 0, R: new Float32Array(9), sc: 1, vx: 0, vy: 0, load: 0
+          temp: !!temp, life: temp ? rnd(3, 5.5) : 0, t: 0, R: new Float32Array(9), sc: 1, vx: 0, vy: 0, load: 0, fadeAt: -9
         };
       };
       const N0 = smallScreen ? 20 : 42;
       let L = Array.from({ length: N0 }, () => mk(rnd(0, W), rnd(-40, H)));
+      L.forEach(l => (l.fadeAt = rnd(0.15, 1.8)));   // on load the leaves drift into view one by one instead of all at once
       const Tm = [];
       // the air: a steady breeze, the scroll's gust, and turbulent eddies from a moving stream function
       let gx = 0, gy = 0;
@@ -1051,7 +1111,7 @@ void main(){
         const ax = ((m + m22) * om * by - G * by - m * PHY.g * s - Fx) / (m + m11);
         const ay = (-(m + m11) * om * bx + G * bx - m * PHY.g * ct - Fy) / (m + m22);
         const aw = ((m11 - m22) * bx * by + l.lt * G * V - tv) / (l.I + Ia) + l.nz;
-        l.om = clamp(om + aw * dt, -28, 28); l.th += l.om * dt; l.bx += ax * dt; l.by += ay * dt;
+        l.om = clamp(om + aw * dt, -18, 18); l.th += l.om * dt; l.bx += ax * dt; l.by += ay * dt;
         ct = Math.cos(l.th); s = Math.sin(l.th);
         const vh = l.bx * ct - l.by * s + wh, vu = l.bx * s + l.by * ct + wu;
         l.vs += (ws - l.vs) * Math.min(1, dt * 1.6);
@@ -1135,8 +1195,8 @@ void main(){
   gl_Position = vec4(scr.x / uRes.x * 2. - 1., 1. - scr.y / uRes.y * 2., 0., 1.);
 }`;
         const FS = PREC + `
-uniform sampler2D uTex, uBump; uniform mat3 uRot; uniform vec4 uShadow; uniform float uBias, uAlpha, uShA;
-uniform vec3 uSun, uSunC, uSky, uTr;
+uniform sampler2D uTex, uBump; uniform mat3 uRot; uniform vec4 uShadow; uniform float uBias, uAlpha, uShA, uHaze;
+uniform vec3 uSun, uSunC, uSky, uTr, uFogC;
 varying vec2 vUv; varying vec3 vN;
 void main(){
   if (uShadow.z > .5) { float sa = texture2D(uTex, vUv, uBias).a; gl_FragColor = vec4(0., 0., 0., sa * uShA * uAlpha); return; }
@@ -1158,6 +1218,7 @@ void main(){
   float sp = pow(max(dot(N, Hh), 0.), front ? 40. : 14.) * (front ? .16 : .04);
   float rim = pow(1. - abs(N.z), 3.) * .08;
   vec3 col = alb * (uSky + uSunC * wrap * .62) + alb * alb * uTr * tr * 1.25 + uSunC * (sp + rim);
+  col = mix(col, uFogC, uHaze);
   gl_FragColor = vec4(col, 1.) * c.a * uAlpha;
 }`;
         const mkSh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } return o; };
@@ -1182,13 +1243,14 @@ void main(){
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           };
           tex(atlas, 0); tex(bump, 1);
-          const U = {}; ["uRes", "uPos", "uSize", "uRot", "uCell", "uBend", "uShadow", "uTex", "uBump", "uBias", "uAlpha", "uShA", "uSun", "uSunC", "uSky", "uTr"].forEach(n => (U[n] = gl.getUniformLocation(pr, n)));
+          const U = {}; ["uRes", "uPos", "uSize", "uRot", "uCell", "uBend", "uShadow", "uTex", "uBump", "uBias", "uAlpha", "uShA", "uHaze", "uFogC", "uSun", "uSunC", "uSky", "uTr"].forEach(n => (U[n] = gl.getUniformLocation(pr, n)));
           gl.uniform1i(U.uTex, 0); gl.uniform1i(U.uBump, 1);
           gl.uniform3fv(U.uSun, [-0.42, -0.72, 0.56]);
           gl.uniform3fv(U.uSunC, dark ? [0.82, 0.86, 1.05] : [1.0, 0.95, 0.85]);
           gl.uniform3fv(U.uSky, dark ? [0.3, 0.32, 0.44] : [0.44, 0.45, 0.5]);
           gl.uniform3fv(U.uTr, dark ? [0.55, 0.6, 0.85] : [1.0, 0.92, 0.62]);
-          gl.uniform1f(U.uShA, dark ? 0.3 : 0.17);
+          gl.uniform1f(U.uShA, dark ? 0.3 : 0.085);
+          gl.uniform3fv(U.uFogC, dark ? [0.05, 0.06, 0.12] : [0.95, 0.957, 0.972]);
           gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
           const NI = idx.length;
           let dpr = 1;
@@ -1203,20 +1265,22 @@ void main(){
             order.length = 0; for (const l of L) order.push(l); for (const l of Tm) order.push(l);
             order.sort((a, b) => a.z - b.z);
             for (let pass = 0; pass < 2; pass++) for (const l of order) {
-              const fade = l.temp ? clamp(Math.min(l.t / 0.3, (l.life - l.t) / 0.9), 0, 1) : 1;
+              const fade = l.temp ? clamp(Math.min(l.t / 0.3, (l.life - l.t) / 0.9), 0, 1) : clamp((T - l.fadeAt) / 1.2, 0, 1);
+              if (fade <= 0) continue;
               const dn = (l.z + 240) / 480;                       // 0 far … 1 near
               const k = l.kind, col = k % 4, row = (k / 4) | 0;
               gl.uniform2f(U.uPos, l.x, l.y); gl.uniform1f(U.uSize, l.size * DRAW * l.sc);
               gl.uniformMatrix3fv(U.uRot, false, l.R);
               gl.uniform4f(U.uCell, col * 0.125, row * 0.5, 0.125, 0.5);
               gl.uniform4f(U.uBend, l.fold, clamp(l.curl0 + l.load * 0.05, -0.45, 0.55), Math.min(0.7, Math.abs(l.om) * 0.035), T * 7 + l.kind);
-              gl.uniform1f(U.uAlpha, fade * (0.88 + dn * 0.12));
+              gl.uniform1f(U.uAlpha, fade * (pass === 0 ? 0.4 + dn * 0.6 : 0.9 + dn * 0.1));
+              gl.uniform1f(U.uHaze, Math.pow(1 - dn, 1.6) * 0.32);   // far leaves sit back in the mist
               if (pass === 0) {
                 // a soft shadow, but never so blurred that the leaf's atlas cell bleeds into a box
                 gl.uniform4f(U.uShadow, 0.42, 0.72, 1, (10 + dn * 36) * DRAW);
                 gl.uniform1f(U.uBias, clamp(4.4 - Math.log2(CH / (l.size * DRAW * l.sc * dpr)), 0, 2.6));
               }
-              else { gl.uniform4f(U.uShadow, 0, 0, 0, 0); gl.uniform1f(U.uBias, Math.abs(dn - 0.58) * 2.6); }
+              else { gl.uniform4f(U.uShadow, 0, 0, 0, 0); gl.uniform1f(U.uBias, dn < 0.58 ? (0.58 - dn) * 3.2 : (dn - 0.58) * 2.4); }
               gl.drawElements(gl.TRIANGLES, NI, gl.UNSIGNED_SHORT, 0);
             }
           };
@@ -1232,7 +1296,7 @@ void main(){
           c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, cv.width, cv.height);
           for (const l of [...L, ...Tm].sort((a, b) => a.z - b.z)) {
             const R = l.R, s = (l.size * DRAW * l.sc / CH) * dpr, front = R[8] >= 0, col = l.kind % 4, row = (l.kind / 4) | 0;
-            c2.globalAlpha = l.temp ? clamp(Math.min(l.t / 0.3, (l.life - l.t) / 0.9), 0, 1) : 1;
+            c2.globalAlpha = l.temp ? clamp(Math.min(l.t / 0.3, (l.life - l.t) / 0.9), 0, 1) : clamp((T - l.fadeAt) / 1.2, 0, 1);
             c2.setTransform(R[0] * s, R[1] * s, R[3] * s, R[4] * s, l.x * dpr, l.y * dpr);
             c2.drawImage(atlas, col * CW + (front ? 0 : 1024), row * CH, CW, CH, -CW / 2, -CH / 2, CW, CH);
           }
@@ -1240,7 +1304,7 @@ void main(){
         };
       }
       return { step, draw, burst };
-    })();
+    };
 
 
     // a soft, smoky-edged band used to dissolve content where two panels meet
@@ -1274,11 +1338,11 @@ void main(){
 
     function ghostIn(p, axis) {
       if (p.dataset.in) return; p.dataset.in = "1";
-      const hz = axis === "x", items = ghostItems(p), from = { opacity: 0, filter: `blur(${hz ? 18 : 10}px)`, scale: hz ? 1.04 : 1.02 };
+      const hz = axis === "x", items = ghostItems(p), from = { opacity: 0, scale: hz ? 1.035 : 1.02 };
       from[axis] = hz ? 110 : 40;
       const card = $(".card", p);
       if (card) G.fromTo(card, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out", clearProps: "transform" });
-      G.fromTo(items, from, { opacity: 1, filter: "blur(0px)", scale: 1, x: 0, y: 0, duration: hz ? 1.5 : 1.1, ease: "power3.out", stagger: hz ? 0.085 : 0.06, delay: 0.1, clearProps: "filter,transform" });
+      G.fromTo(items, from, { opacity: 1, scale: 1, x: 0, y: 0, duration: hz ? 1.5 : 1.1, ease: "power3.out", stagger: hz ? 0.085 : 0.06, delay: 0.1, clearProps: "transform" });
       // the smoke the content forms out of
       const r = p.getBoundingClientRect(), n = lite() ? 12 : 30;
       if (Fog) {}
@@ -1346,6 +1410,8 @@ void main(){
     let fogT = 0, bandIdx = -1, maskKey = "";
     const seamsY = () => hzOn ? [[$(".over"), 1], [$(".foot"), 0.7]] : [[$(".over"), 1], ...panels.slice(1).map(p => [p, 0.6]), [$(".foot"), 0.6]];
     let ySeams = [], seamHz = null;
+    const seamTop = new Map(), measureSeams = () => { seamTop.clear(); for (const [el] of ySeams) if (el) seamTop.set(el, el.getBoundingClientRect().top + scrollY); };
+    ST.addEventListener("refresh", () => { ySeams = seamsY(); measureSeams(); });
     const setMask = (keep, bx) => {
       const key = keep >= 0.999 || !bandUrl ? "none" : keep.toFixed(2) + "|" + bx;
       if (key === maskKey) return; maskKey = key;
@@ -1372,7 +1438,7 @@ void main(){
         Smoke.tick(s, inTrack ? -v * 0.55 : 0, inTrack ? 0 : -v * 0.5);
         return;
       }
-      if (seamHz !== hzOn) { seamHz = hzOn; ySeams = seamsY(); maskKey = ""; }
+      if (seamHz !== hzOn) { seamHz = hzOn; ySeams = seamsY(); measureSeams(); maskKey = ""; }
       fogT += s * (0.07 + Math.min(Math.abs(v), 40) * 0.0065);
       let sx = 0, xx = -1e4, xs = 0, page = scrollY;
       if (hzOn && hTween) {
@@ -1392,7 +1458,7 @@ void main(){
       let yy = -1e4, ys = 0;
       for (const [el, k] of ySeams) {
         if (!el) continue;
-        const top = el.getBoundingClientRect().top;
+        const top = (seamTop.has(el) ? seamTop.get(el) : el.getBoundingClientRect().top + scrollY) - scrollY;
         if (top > 0 && top < innerHeight) { const sv = Math.pow(Math.sin(Math.PI * top / innerHeight), 0.8) * k; if (sv > ys) { ys = sv; yy = top; } }
       }
       Fog.draw(fogT, sx, page * 0.5, xx, xs, yy, ys);
@@ -1419,7 +1485,8 @@ void main(){
     G.ticker.add((t, dt) => {
       const v = lenis.velocity || 0, inTrack = hzOn && hTween && hTween.scrollTrigger.isActive;
       const dk = Math.exp(-Math.min(dt, 50) / 650); kick.x *= dk; kick.y *= dk;
-      Leaves.step(Math.min(dt, 50) / 1000, (inTrack ? -v * 58 : Math.sin(t * 1.7) * Math.abs(v) * 9) + kick.x, (inTrack ? -Math.abs(v) * 6 : -v * 46) + kick.y, stickSt);
+      const sat = (x, m) => m * Math.tanh(x / m);
+      Leaves.step(Math.min(dt, 50) / 1000, sat(inTrack ? -v * 58 : Math.sin(t * 1.7) * Math.abs(v) * 9, 1100) + kick.x, sat(inTrack ? -Math.abs(v) * 6 : -v * 46, 950) + kick.y, stickSt);
       Leaves.draw();
     });
 
@@ -1428,7 +1495,23 @@ void main(){
     /* --- footer: a light sweeps across the wordmark --- */
     G.fromTo(".wordmark", { "--sweep": "140%", yPercent: 20 }, { "--sweep": "50%", yPercent: 0, ease: "none", scrollTrigger: { trigger: ".foot", start: "top bottom", end: "bottom bottom", scrub: true } });
 
-    document.fonts && document.fonts.ready.then(() => { placeWire(); measure(); stick(); ST.refresh(); });
-    addEventListener("load", () => ST.refresh());
+    // while scrolling, the small looping decorations pause so every frame goes to the scroll itself
+    let scrollIdle = 0;
+    G.ticker.add(() => {
+      const moving = Math.abs(lenis.velocity || 0) > 0.4;
+      if (moving) { scrollIdle = 0; if (!root.classList.contains("scrolling")) root.classList.add("scrolling"); }
+      else if (++scrollIdle === 12) root.classList.remove("scrolling");
+    });
+    (async () => {
+      const cap = ms => new Promise(r => setTimeout(r, ms));
+      await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), cap(1500)]);
+      if (document.readyState !== "complete") await Promise.race([new Promise(r => addEventListener("load", r, { once: true })), cap(2500)]);
+      // the leaf atlas is the heaviest piece of setup: paint it now, while the intro is still and nothing is moving yet
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+      try { Leaves = makeLeaves(); } catch (e) { console.warn("leaves:", e); }
+      placeWire(); measure(); stick(); ST.refresh();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      markReady();
+    })();
   }
 }
